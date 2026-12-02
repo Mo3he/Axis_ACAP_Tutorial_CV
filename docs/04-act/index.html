@@ -118,14 +118,24 @@
 </tbody></table>
 <p>The app reads them once a second, so changes take effect at once.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../04-act
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../04-act
 ./build.sh
 cam.sh install build/CV_4_Act_1_0_0_aarch64.eap
 cam.sh start cv_act
 cam.sh follow cv_act</code></pre></div>
-<p>Watch for something your camera can see. Our ARTPEC-8 test camera looks at a plant:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_act ObjectType &quot;potted plant&quot;</code></pre></div>
-<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../04-act
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_4_Act_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_act&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep cv_act</code></pre></div>
+</div></div><p>Watch for something your camera can see. Our ARTPEC-8 test camera looks at a plant:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_act ObjectType &quot;potted plant&quot;</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode &#39;root.cv_act.ObjectType=potted plant&#39;</code></pre></div>
+</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_act[517433]: Watching for potted plant (at least 1, 50% sure, held 3 s)
 cv_act[517433]: Using larod device axis-a8-dlpu-tflite
 cv_act[517433]: Model loaded in 3211 ms
@@ -133,9 +143,13 @@ cv_act[517433]: Model input 300x300 RGB
 cv_act[517433]: Frames: 300x300 NV12, row pitch 300
 cv_act[517433]: 1 potted plant in view (best 87%): event ON</code></pre></div>
 <p>Now make the plant &quot;disappear&quot; by asking for more certainty than the model has:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_act MinConfidence 95
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_act MinConfidence 95
 cam.sh set cv_act MinConfidence 50</code></pre></div>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_act[517433]: No potted plant for 3 s: event OFF
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.cv_act.MinConfidence=95
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
+  --data-urlencode root.cv_act.MinConfidence=50</code></pre></div>
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_act[517433]: No potted plant for 3 s: event OFF
 cv_act[517433]: 1 potted plant in view (best 89%): event ON</code></pre></div>
 <p>With the default <code>person</code>, just walk in and out of view.</p>
 <h2 id="make-a-rule"><a class="anchor" href="#make-a-rule" aria-hidden="true">#</a>Make a rule</h2>

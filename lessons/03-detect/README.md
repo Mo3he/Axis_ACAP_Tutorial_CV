@@ -50,6 +50,9 @@ The trick is in the tensors: the preprocessing **output** tensor is the model's 
 
 ## Build, install and run
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cd ../03-detect
 ./build.sh
@@ -57,6 +60,21 @@ cam.sh install build/CV_3_Detect_1_0_0_aarch64.eap
 cam.sh start cv_detect
 cam.sh follow cv_detect
 ```
+
+### curl
+
+```sh
+cd ../03-detect
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_3_Detect_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_detect"
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep cv_detect
+```
+<!-- /tabs -->
 
 ## What you should see
 
@@ -79,9 +97,20 @@ The time includes preprocessing and inference. The ARTPEC-8 is slower here, part
 
 Walk into view and you appear as `person`. Change how sure the model must be:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cam.sh set cv_detect MinConfidence 30
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.cv_detect.MinConfidence=30
+```
+<!-- /tabs -->
 
 Lower values show more objects, including more mistakes. Higher values show fewer, more certain ones.
 

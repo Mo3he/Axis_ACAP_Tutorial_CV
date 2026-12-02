@@ -123,12 +123,21 @@
 <p>The model file is in <strong>TensorFlow Lite</strong> format (<code>.tflite</code>) and <strong>quantized</strong>: its numbers are stored as 8-bit integers instead of 32-bit floats. The DLPUs only run quantized models.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>From lesson 1&#39;s folder:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../02-classify
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../02-classify
 ./build.sh
 cam.sh install build/CV_2_Classify_1_0_0_aarch64.eap
 cam.sh start cv_classify
 cam.sh follow cv_classify</code></pre></div>
-<p>The build downloads the model (about 4 MB) from Google&#39;s Coral test data and checks its SHA-256 checksum, so you always get exactly the file this lesson was tested with. <code>acap-build ... -a</code> then adds the model and its labels to the package.</p>
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../02-classify
+./build.sh
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_2_Classify_1_0_0_aarch64.eap \
+  &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_classify&quot;
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep cv_classify</code></pre></div>
+</div></div><p>The build downloads the model (about 4 MB) from Google&#39;s Coral test data and checks its SHA-256 checksum, so you always get exactly the file this lesson was tested with. <code>acap-build ... -a</code> then adds the model and its labels to the package.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_classify[3048687]: Using larod device a9-dlpu-tflite
 cv_classify[3048687]: Loading model (the first load on a camera can take a minute)

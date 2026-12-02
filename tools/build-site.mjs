@@ -60,6 +60,20 @@ function frontMatter(source) {
   return { meta, body: source.slice(match[0].length) };
 }
 
+// Every cam.sh command in a lesson must come with the curl request it sends,
+// so readers can see and learn the real API: either in tabs with a "curl"
+// panel, or (inside lists, where tabs don't work) in the next code block.
+function checkCurlShown(markdown, file) {
+  const outside = markdown.replace(/<!-- tabs:\w+ -->[\s\S]*?<!-- \/tabs -->/g, (t) => (/^### curl$/m.test(t) ? "" : t));
+  const blocks = [...outside.matchAll(/^[ \t]*```sh\n([\s\S]*?)^[ \t]*```$/gm)];
+  blocks.forEach((b, i) => {
+    if (!/^\s*cam\.sh /m.test(b[1])) return;
+    const next = blocks[i + 1];
+    const close = next && next.index - (b.index + b[0].length) < 400 && /\bcurl\b/.test(next[1]);
+    if (!close) throw new Error(`${file}: cam.sh block without its curl version:\n${b[1]}`);
+  });
+}
+
 // Turn "<!-- tabs:group -->" blocks into tab panels before Markdown parsing.
 function tabs(markdown, render) {
   return markdown.replace(/<!-- tabs:(\w+) -->\n([\s\S]*?)<!-- \/tabs -->/g, (_, group, inner) => {
@@ -244,6 +258,7 @@ function loadLessons() {
     .sort()
     .map((name) => {
       const { meta, body } = frontMatter(fs.readFileSync(path.join(dir, name, "README.md"), "utf8"));
+      checkCurlShown(body, `lessons/${name}/README.md`);
       return { name, number: Number(name.slice(0, 2)), meta, body, dir: path.join(dir, name) };
     });
 }

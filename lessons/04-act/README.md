@@ -38,6 +38,9 @@ The app reads them once a second, so changes take effect at once.
 
 ## Build, install and run
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cd ../04-act
 ./build.sh
@@ -46,11 +49,36 @@ cam.sh start cv_act
 cam.sh follow cv_act
 ```
 
+### curl
+
+```sh
+cd ../04-act
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_4_Act_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_act"
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep cv_act
+```
+<!-- /tabs -->
+
 Watch for something your camera can see. Our ARTPEC-8 test camera looks at a plant:
+
+<!-- tabs:install -->
+### cam.sh
 
 ```sh
 cam.sh set cv_act ObjectType "potted plant"
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode 'root.cv_act.ObjectType=potted plant'
+```
+<!-- /tabs -->
 
 ## What you should see
 
@@ -65,10 +93,23 @@ cv_act[517433]: 1 potted plant in view (best 87%): event ON
 
 Now make the plant "disappear" by asking for more certainty than the model has:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cam.sh set cv_act MinConfidence 95
 cam.sh set cv_act MinConfidence 50
 ```
+
+### curl
+
+```sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.cv_act.MinConfidence=95
+curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
+  --data-urlencode root.cv_act.MinConfidence=50
+```
+<!-- /tabs -->
 
 ```text
 cv_act[517433]: No potted plant for 3 s: event OFF

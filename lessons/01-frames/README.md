@@ -32,6 +32,9 @@ It's simple, but it's real image processing, running on the camera. Lesson 2 rep
 
 If you haven't done the [ACAP Foundations](https://axis.mohome.net/Axis_ACAP_Tutorials/) yet, do lessons 0 and 1 there first: they set up Docker or Podman, `camera.env` and `cam.sh`. Then get this track's code and build the lesson:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_CV.git
 cd Axis_ACAP_Tutorial_CV/lessons/01-frames
@@ -41,7 +44,23 @@ cam.sh start cv_frames
 cam.sh follow cv_frames
 ```
 
-`cam.sh` comes from the Foundations repository. If your new terminal doesn't find it, run `source camera.env` in the `Axis_ACAP_Tutorials` folder first.
+### curl
+
+```sh
+git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_CV.git
+cd Axis_ACAP_Tutorial_CV/lessons/01-frames
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_1_Frames_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_frames"
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep cv_frames
+```
+<!-- /tabs -->
+
+`cam.sh` comes from the Foundations repository. If your new terminal doesn't find it, run `source camera.env` in the `Axis_ACAP_Tutorials` folder first. Each `cam.sh` command prints the `curl` request it sends to the camera's VAPIX API; [Foundations lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/) lists them all.
 
 ## What you should see
 

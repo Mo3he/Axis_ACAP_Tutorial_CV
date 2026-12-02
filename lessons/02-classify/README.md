@@ -48,6 +48,9 @@ The model file is in **TensorFlow Lite** format (`.tflite`) and **quantized**: i
 
 From lesson 1's folder:
 
+<!-- tabs:install -->
+### cam.sh
+
 ```sh
 cd ../02-classify
 ./build.sh
@@ -55,6 +58,21 @@ cam.sh install build/CV_2_Classify_1_0_0_aarch64.eap
 cam.sh start cv_classify
 cam.sh follow cv_classify
 ```
+
+### curl
+
+```sh
+cd ../02-classify
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_2_Classify_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_classify"
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep cv_classify
+```
+<!-- /tabs -->
 
 The build downloads the model (about 4 MB) from Google's Coral test data and checks its SHA-256 checksum, so you always get exactly the file this lesson was tested with. `acap-build ... -a` then adds the model and its labels to the package.
 
