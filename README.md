@@ -31,10 +31,10 @@ This is the computer vision track of the [ACAP tutorials](https://github.com/Mo3
 
 | | |
 | --- | --- |
-| AXIS OS | 12.10 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. AXIS OS 11.11 installs the apps too, even though their manifests ask for 12.10 or newer. |
+| AXIS OS | 12.10 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. |
 | Cameras | ARTPEC-9 and ARTPEC-8 run the models on their DLPU. Other cameras fall back to the CPU, much slower. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`) |
-| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8) with AXIS OS 12.11, and AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode. On the CV75 the apps run on the CPU. Lessons 1, 3, 4 and 5 also on AXIS P7304 (ARTPEC-7, `armv7hf`) with AXIS OS 11.11. |
+| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8) with AXIS OS 12.11, and AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode. On the CV75 the apps run on the CPU. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |
 
 ## Installation
