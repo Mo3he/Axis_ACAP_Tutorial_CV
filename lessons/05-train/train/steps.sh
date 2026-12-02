@@ -52,7 +52,7 @@ train)
 		exit 1
 	}
 	yolo=$(yolo_for "$2")
-	# Start from Axis' checkpoint, already trained on COCO for this chip, so a
+	# Start from Axis's checkpoint, already trained on COCO for this chip, so a
 	# few hundred images and a short training are enough.
 	weights=runs/${MODEL}_$2_coco.pt
 	mkdir -p runs

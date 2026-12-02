@@ -46,13 +46,13 @@ The model file is in **TensorFlow Lite** format (`.tflite`) and **quantized**: i
 
 ## Build, install and run
 
-From the previous lesson's folder, move to this one, then build, install and start the app:
+If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
-cd ../02-classify
+cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/02-classify
 ./build.sh
 cam.sh install build/CV_2_Classify_1_0_1_aarch64.eap
 cam.sh start cv_classify
@@ -62,7 +62,7 @@ cam.sh follow cv_classify
 ### curl
 
 ```sh
-cd ../02-classify
+cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/02-classify
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_2_Classify_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"

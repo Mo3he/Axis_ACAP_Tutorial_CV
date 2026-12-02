@@ -52,7 +52,7 @@ The DLPU calculates with 8-bit integers, not the decimal numbers training uses. 
 │   └── out/                  (built) the exported model files
 ├── app/
 │   ├── main.c                the detector app: YOLOv5 output parsing
-│   └── model/                artpec8/9.tflite, their .txt scales, labels.txt
+│   └── model/                artpec8/9.tflite, their .txt scales, labels.txt, YOLOv5_LICENSE.txt
 ├── build.sh
 └── Dockerfile
 ```
@@ -61,13 +61,13 @@ The DLPU calculates with 8-bit integers, not the decimal numbers training uses. 
 
 ## 1. Try the trained sample
 
-From the previous lesson's folder, move to this one, then build, install and start the app:
+If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
-cd ../05-train
+cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/05-train
 ./build.sh
 cam.sh install build/CV_5_YOLO_1_0_0_aarch64.eap
 cam.sh start cv_yolo
@@ -77,7 +77,7 @@ cam.sh follow cv_yolo
 ### curl
 
 ```sh
-cd ../05-train
+cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/05-train
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_5_YOLO_1_0_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
@@ -207,14 +207,13 @@ A good dataset matters more than anything else. Some rules of thumb:
 - **Some pictures with none of your objects.** They teach the model what *not* to detect.
 - **Box every object** in every picture, tightly. A missed object teaches the model to ignore it.
 
-Run everything in this section from the `train/` folder.
+Go to the `train/` folder (`cd train` from `05-train`) and run everything in this section there.
 
 ### Take pictures with the camera
 
-`image.cgi` returns a snapshot. This takes one every 5 seconds, 200 times:
+`image.cgi` returns a snapshot of the whole, wide view. The app only sees the square in the middle (it asks for a square picture, and the camera crops the sides), so place your objects near the middle when you take pictures. This takes one every 5 seconds, 200 times:
 
 ```sh
-cd train
 mkdir -p raw
 for i in $(seq 1 200); do
   curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
@@ -319,7 +318,7 @@ Going from best to worst, a box is dropped when it overlaps one already kept, of
 
 1. **A safety alarm.** Combine this app with lesson 4: send an event while a `no-hardhat` is in view.
 2. **Bigger model.** Set `MODEL=yolov5s` when training. It's more accurate and slower; compare the times on the camera.
-3. **Smaller pictures.** Train with `IMG_SIZE=320`. How much faster is the app, and how much lower is mAP?
+3. **Smaller pictures.** Train and export with `IMG_SIZE=320`: `IMG_SIZE=320 ./train.sh train artpec9`, then `IMG_SIZE=320 ./train.sh export artpec9`. Export needs it too, or it uses the default, 416. How much faster is the app, and how much lower is mAP?
 4. **More epochs.** Train for 60 epochs. Does mAP keep rising, or level off?
 
 ## If something goes wrong

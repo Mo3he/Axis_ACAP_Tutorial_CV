@@ -131,13 +131,13 @@
 </figure>
 <p>The trick is in the tensors: the preprocessing <strong>output</strong> tensor is the model&#39;s <strong>input</strong> tensor. The RGB picture is written once, straight where the model reads it.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../03-detect
+<p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/03-detect
 ./build.sh
 cam.sh install build/CV_3_Detect_1_0_0_aarch64.eap
 cam.sh start cv_detect
 cam.sh follow cv_detect</code></pre></div>
-</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../03-detect
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/03-detect
 ./build.sh
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_3_Detect_1_0_0_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
@@ -149,6 +149,7 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>On the ARTPEC-9 test camera, looking into a living room:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_detect[3208114]: Model loaded in 1143 ms
+cv_detect[3208114]: Model input 300x300 RGB
 cv_detect[3208114]: Frames: 300x300 NV12, row pitch 300
 cv_detect[3208114]: [12.1 ms] 2 objects: couch 56% at x 0.12-0.67 y 0.28-0.58; book 50% at x 0.76-0.87 y 0.50-0.57
 cv_detect[3208114]: [12.2 ms] 3 objects: couch 67% at x 0.12-0.68 y 0.27-0.59; book 50% at x 0.65-0.68 y 0.16-0.21; book 50% at x 0.76-0.87 y 0.50-0.57</code></pre></div>

@@ -27,7 +27,7 @@
   <rect class="box" x="220" y="75" width="190" height="120" rx="12"/>
   <text class="t" x="315" y="108" text-anchor="middle">2. Train</text>
   <text class="s" x="315" y="132" text-anchor="middle">YOLOv5 + Axis patch,</text>
-  <text class="s" x="315" y="150" text-anchor="middle">from Axis' checkpoint</text>
+  <text class="s" x="315" y="150" text-anchor="middle">from Axis's checkpoint</text>
   <text class="s c" x="315" y="176" text-anchor="middle">weights/best.pt</text>
 
   <rect class="box" x="450" y="75" width="190" height="120" rx="12"/>

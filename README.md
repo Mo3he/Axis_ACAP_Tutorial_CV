@@ -31,10 +31,10 @@ This is the computer vision track of the [ACAP tutorials](https://github.com/Mo3
 
 | | |
 | --- | --- |
-| AXIS OS | 12.10 and newer. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. |
+| AXIS OS | 12.10 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. |
 | Cameras | ARTPEC-9 and ARTPEC-8 run the models on their DLPU. Other cameras fall back to the CPU, much slower. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`) |
-| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8), AXIS OS 12.11. The AXIS OS 13 Developer Mode steps follow Axis's documentation; we have not tested them on AXIS OS 13 yet. |
+| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8) with AXIS OS 12.11, and AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode. On the CV75 the apps run on the CPU. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |
 
 ## Installation
@@ -83,7 +83,7 @@ Axis_ACAP_Tutorial_CV/
 ## Build from source
 
 ```sh
-cd lessons/02-classify && ./build.sh         # one lesson, into lessons/02-classify/build
+lessons/02-classify/build.sh                 # one lesson, into lessons/02-classify/build
 ./build-all.sh                               # every lesson, both architectures, into ./out
 RUNTIME=podman ./build-all.sh                # force Podman
 ```

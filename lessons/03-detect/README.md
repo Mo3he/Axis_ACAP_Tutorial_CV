@@ -50,13 +50,13 @@ The trick is in the tensors: the preprocessing **output** tensor is the model's 
 
 ## Build, install and run
 
-From the previous lesson's folder, move to this one, then build, install and start the app:
+If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
-cd ../03-detect
+cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/03-detect
 ./build.sh
 cam.sh install build/CV_3_Detect_1_0_0_aarch64.eap
 cam.sh start cv_detect
@@ -66,7 +66,7 @@ cam.sh follow cv_detect
 ### curl
 
 ```sh
-cd ../03-detect
+cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/03-detect
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_3_Detect_1_0_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
@@ -84,6 +84,7 @@ On the ARTPEC-9 test camera, looking into a living room:
 
 ```text
 cv_detect[3208114]: Model loaded in 1143 ms
+cv_detect[3208114]: Model input 300x300 RGB
 cv_detect[3208114]: Frames: 300x300 NV12, row pitch 300
 cv_detect[3208114]: [12.1 ms] 2 objects: couch 56% at x 0.12-0.67 y 0.28-0.58; book 50% at x 0.76-0.87 y 0.50-0.57
 cv_detect[3208114]: [12.2 ms] 3 objects: couch 67% at x 0.12-0.68 y 0.27-0.59; book 50% at x 0.65-0.68 y 0.16-0.21; book 50% at x 0.76-0.87 y 0.50-0.57

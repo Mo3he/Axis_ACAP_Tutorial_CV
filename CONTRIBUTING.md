@@ -28,7 +28,7 @@ Each README follows the same sections, in this order: *What you'll learn*, *The 
 - Callouts use GitHub syntax (`> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`, `> [!IMPORTANT]`).
 - OS or runtime specific steps go in tabs: `<!-- tabs:os -->`, then a `### Windows` / `### macOS` / `### Linux` heading per tab, then `<!-- /tabs -->`.
 - Folder layouts use a fenced block with the language `tree`: the usual box-drawing tree, four characters per level, names ending in `/` are folders, and a description after two or more spaces. Start a description with `(built)` for output the build creates. The site draws it with icons; GitHub shows the text.
-- Who-talks-to-whom diagrams use a fenced block with the language `sequence`. The first line lists the participants, `Browser | Camera [checks the login] | App` (text in brackets is a subtitle); then one step per line: `A -> B: label` for a request, `B --> A: label` for a reply, `A: label` for a note, `# Title` for a divider. See Foundations lesson 4.
+- Diagrams, including who-talks-to-whom flows, are SVG boxes and arrows (see *Images*), never sequence charts.
 
 ## App conventions
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Documentation updates, December 2026
+
+- Tested on AXIS OS 13.0 with an Ambarella CV75 camera, where the apps run on the CPU: every lesson passes.
+- Lesson 3 shows the `Model input` log line; lesson 4 waits for `event OFF` before setting the confidence back; lesson 5 exports with the same `IMG_SIZE` it trained with, and asks you to place objects near the middle of your pictures.
+- Every lesson's `cd` works from a new terminal; `cam.sh install` explains more error codes.
+
 ## 1.2.0
 
 - Lesson 5: the own-pictures steps run from the right folder, old sample models are removed before your own are copied in, the Axis YOLOv5 patches are described correctly, and Windows memory settings are covered. On Linux with Docker, training files are owned by you, not root.

@@ -6,7 +6,7 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends git curl libgl1 libglib2.0-0 && \
     rm -rf /var/lib/apt/lists/*
 
-# YOLOv5 at the commit Axis tested, with Axis' patches for each chip kept
+# YOLOv5 at the commit Axis tested, with Axis's patches for each chip kept
 # next to it and applied when you choose a chip (see steps.sh).
 ARG YOLOV5_COMMIT=95ebf68f92196975e53ebc7e971d0130432ad107
 ARG AXIS=https://acap-ml-models.s3.amazonaws.com/yolov5

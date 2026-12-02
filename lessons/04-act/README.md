@@ -38,13 +38,13 @@ The app reads them once a second, so changes take effect at once.
 
 ## Build, install and run
 
-From the previous lesson's folder, move to this one, then build and install the app, but don't start it yet:
+If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build and install the app, but don't start it yet:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
-cd ../04-act
+cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/04-act
 ./build.sh
 cam.sh install build/CV_4_Act_1_0_0_aarch64.eap
 ```
@@ -52,7 +52,7 @@ cam.sh install build/CV_4_Act_1_0_0_aarch64.eap
 ### curl
 
 ```sh
-cd ../04-act
+cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/04-act
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_4_Act_1_0_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
@@ -104,7 +104,6 @@ Now make the plant "disappear" by asking for more certainty than the model has:
 
 ```sh
 cam.sh set cv_act MinConfidence 95
-cam.sh set cv_act MinConfidence 50
 ```
 
 ### curl
@@ -112,10 +111,27 @@ cam.sh set cv_act MinConfidence 50
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
   --data-urlencode root.cv_act.MinConfidence=95
+```
+<!-- /tabs -->
+
+Wait about five seconds, until `cam.sh logs cv_act` shows `event OFF`, then set it back:
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cam.sh set cv_act MinConfidence 50
+```
+
+### curl
+
+```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
   --data-urlencode root.cv_act.MinConfidence=50
 ```
 <!-- /tabs -->
+
+The log shows both changes:
 
 ```text
 cv_act[517433]: No potted plant for 3 s: event OFF
