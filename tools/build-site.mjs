@@ -140,6 +140,11 @@ function markdownRenderer(linkMap, imageDir = null) {
         }
         return `<figure><img src="${esc(src)}" alt="${esc(text)}" loading="lazy">${title ? `<figcaption>${esc(title)}</figcaption>` : ""}</figure>`;
       },
+      // Keep short inline code such as `Error: 27` on one line.
+      codespan({ text }) {
+        const html = esc(text);
+        return `<code>${text.length <= 24 ? html.replace(/ /g, "&nbsp;") : html}</code>`;
+      },
       code({ text, lang }) {
         if (lang === "tree") return renderTree(text);
         if (lang === "sequence") return renderSequence(text);

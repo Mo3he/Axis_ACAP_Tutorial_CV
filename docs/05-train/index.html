@@ -124,16 +124,16 @@ cv_yolo[562250]: Model input 416x416 RGB
 cv_yolo[562250]: Output: 10647 candidates x (5 + 2 classes), scale 0.00524339, zero point 2
 cv_yolo[562250]: Frames: 416x416 NV12, row pitch 416
 cv_yolo[562250]: [79.0 ms] 0 objects: none above the minimum confidence</code></pre></div>
-<p>The sample model knows two classes: <code>hardhat</code>, and <code>no-hardhat</code> (a head without one). A person walking into view should show up as <code>no-hardhat</code>, and with a helmet on, as <code>hardhat</code>. Our test cameras look at empty rooms, so they log <code>0 objects</code>. On our test cameras a frame takes about 34 ms on ARTPEC-9 and 80 to 110 ms on ARTPEC-8.</p>
+<p>The sample model knows two classes: <code>hardhat</code>, and <code>no-hardhat</code> (a head without one). A person walking into view should show up as <code>no-hardhat</code>, and with a helmet on, as <code>hardhat</code>. Our test cameras look at empty rooms, so they log <code>0&nbsp;objects</code>. On our test cameras a frame takes about 34 ms on ARTPEC-9 and 80 to 110 ms on ARTPEC-8.</p>
 <h2 id="2-train-it-yourself"><a class="anchor" href="#2-train-it-yourself" aria-hidden="true">#</a>2. Train it yourself</h2>
 <p>The training kit runs in a container, like the build, so it works the same on Windows, Linux and macOS. It uses the processor, not a graphics card. On an Apple M4 Pro, training the sample takes about 20 minutes per chip; an older laptop may need an hour or more.</p>
 <div class="callout important"><strong>Important</strong><p>Give Docker or Podman enough of your computer: <strong>8 GB of memory or more</strong>, and as many CPUs as you can spare. On Linux they use the whole computer already. Otherwise:</p>
 <ul>
 <li><p><strong>macOS, Docker Desktop:</strong> <strong>Settings -&gt; Resources</strong>.</p>
 </li>
-<li><p><strong>macOS, Podman:</strong> <code>podman machine stop</code>, then <code>podman machine set --cpus 8 --memory 12288</code> and <code>podman machine start</code>.</p>
+<li><p><strong>macOS, Podman:</strong> <code>podman&nbsp;machine&nbsp;stop</code>, then <code>podman machine set --cpus 8 --memory 12288</code> and <code>podman&nbsp;machine&nbsp;start</code>.</p>
 </li>
-<li><p><strong>Windows</strong> (Docker Desktop or Podman, both in WSL 2): WSL decides. Create or edit <code>%UserProfile%\.wslconfig</code> with these two lines, then run <code>wsl --shutdown</code> in PowerShell and start Ubuntu again:</p>
+<li><p><strong>Windows</strong> (Docker Desktop or Podman, both in WSL 2): WSL decides. Create or edit <code>%UserProfile%\.wslconfig</code> with these two lines, then run <code>wsl&nbsp;--shutdown</code> in PowerShell and start Ubuntu again:</p>
 <div class="code"><span class="lang">ini</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>[wsl2]
 memory=12GB</code></pre></div>
 </li>
@@ -150,7 +150,7 @@ Objects: hardhat 1422, no-hardhat 275</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>0 0.358203 0.360547 0.132031 0.239844</code></pre></div>
 <p>That&#39;s the class (0 is <code>hardhat</code>), then the box&#39;s center x and y, its width and its height, all as fractions of the picture.</p>
 <h3 id="train"><a class="anchor" href="#train" aria-hidden="true">#</a>Train</h3>
-<p>Use <code>artpec9</code> or <code>artpec8</code>, whichever your camera has (<code>cam.sh info</code> shows it):</p>
+<p>Use <code>artpec9</code> or <code>artpec8</code>, whichever your camera has (<code>cam.sh&nbsp;info</code> shows it):</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>./train.sh train artpec9</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>activation: nn.ReLU6()
 Transferred 342/349 items from runs/yolov5n_artpec9_coco.pt
@@ -164,7 +164,7 @@ Transferred 342/349 items from runs/yolov5n_artpec9_coco.pt
                hardhat        120        271      0.858      0.803      0.857      0.398
             no-hardhat        120         52      0.875      0.807      0.869      0.378</code></pre></div>
 <ul>
-<li><code>activation: nn.ReLU6()</code> confirms the Axis patch is in use.</li>
+<li><code>activation:&nbsp;nn.ReLU6()</code> confirms the Axis patch is in use.</li>
 <li><code>Transferred 342/349 items</code> is the transfer learning: everything but the last layer, which is new because your classes are new, comes from Axis&#39;s COCO model.</li>
 <li>An <strong>epoch</strong> is one pass over all the training pictures. After each one, the model is tested on the validation pictures, which it never trains on.</li>
 <li>The <strong>losses</strong> are how wrong the model still is about boxes (<code>box_loss</code>), about whether something is there at all (<code>obj_loss</code>) and about which class it is (<code>cls_loss</code>). They should go down.</li>
@@ -217,7 +217,7 @@ cd ..
 <li><strong>Some pictures with none of your objects.</strong> They teach the model what <em>not</em> to detect.</li>
 <li><strong>Box every object</strong> in every picture, tightly. A missed object teaches the model to ignore it.</li>
 </ul>
-<p>Go to the <code>train/</code> folder (<code>cd train</code> from <code>05-train</code>) and run everything in this section there.</p>
+<p>Go to the <code>train/</code> folder (<code>cd&nbsp;train</code> from <code>05-train</code>) and run everything in this section there.</p>
 <h3 id="take-pictures-with-the-camera"><a class="anchor" href="#take-pictures-with-the-camera" aria-hidden="true">#</a>Take pictures with the camera</h3>
 <p><code>image.cgi</code> returns a snapshot of the whole, wide view. The app only sees the square in the middle (it asks for a square picture, and the camera crops the sides), so place your objects near the middle when you take pictures. This takes one every 5 seconds, 200 times:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>mkdir -p raw
@@ -249,12 +249,12 @@ Objects: forklift 212, pallet 388</code></pre></div>
 <p>Then replace the sample models in the app with yours. Remove <strong>both</strong> chips&#39; sample models first: a leftover <code>artpec8.tflite</code> would otherwise run on an ARTPEC-8 camera with your new labels, and give nonsense without any error.</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>rm -f ../app/model/artpec8.* ../app/model/artpec9.*
 cp out/* ../app/model/</code></pre></div>
-<p>Export for the other chip too (<code>./train.sh train artpec8</code> and <code>./train.sh export artpec8</code>) if you have both kinds of camera.</p>
+<p>Export for the other chip too (<code>./train.sh&nbsp;train&nbsp;artpec8</code> and <code>./train.sh export artpec8</code>) if you have both kinds of camera.</p>
 <p><code>prepare</code> puts one picture in five aside for validation, and keeps pictures without boxes as &quot;nothing here&quot; examples.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. Frames, preprocessing and the model are as in lesson 3. The new part is the output.</p>
 <h3 id="1-one-big-table"><a class="anchor" href="#1-one-big-table" aria-hidden="true">#</a>1. One big table</h3>
-<p>YOLOv5 doesn&#39;t sort out its answers. For a 416x416 picture it always returns <strong>10647 candidates</strong>, each a row of <code>5 + classes</code> bytes:</p>
+<p>YOLOv5 doesn&#39;t sort out its answers. For a 416x416 picture it always returns <strong>10647 candidates</strong>, each a row of <code>5&nbsp;+&nbsp;classes</code> bytes:</p>
 <table>
 <thead>
 <tr>

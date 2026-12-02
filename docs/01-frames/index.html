@@ -63,7 +63,7 @@
 </tr>
 <tr>
 <td><strong>motion</strong></td>
-<td>How much the picture changed since the last sample. Above 8, the app adds <code>&lt;-- something moved</code>.</td>
+<td>How much the picture changed since the last sample. Above 8, the app adds <code>&lt;--&nbsp;something&nbsp;moved</code>.</td>
 </tr>
 </tbody></table>
 <p>It&#39;s simple, but it&#39;s real image processing, running on the camera. Lesson 2 replaces the arithmetic with a neural network.</p>
@@ -130,12 +130,12 @@ unsigned pitch  = vdo_map_get_uint32(info, &quot;pitch&quot;, width);</code></pr
 </thead>
 <tbody><tr>
 <td><strong>Y plane</strong></td>
-<td><code>pitch x height</code> bytes</td>
+<td><code>pitch&nbsp;x&nbsp;height</code> bytes</td>
 <td>Brightness, one byte per pixel: a grayscale picture</td>
 </tr>
 <tr>
 <td><strong>UV plane</strong></td>
-<td><code>pitch x height / 2</code> bytes</td>
+<td><code>pitch&nbsp;x&nbsp;height&nbsp;/&nbsp;2</code> bytes</td>
 <td>Color: one U and one V byte, shared by each 2x2 block of pixels</td>
 </tr>
 </tbody></table>
@@ -165,7 +165,7 @@ unsigned pitch  = vdo_map_get_uint32(info, &quot;pitch&quot;, width);</code></pr
 <ol>
 <li><strong>Faster.</strong> Change <code>FPS</code> to <code>30</code> and measure every frame instead of once a second. Does the camera keep up? Compare the timestamps of the log lines, and watch the CPU load with the panel from <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/02-values/">Overlays lesson 2</a>.</li>
 <li><strong>Smaller.</strong> Ask for 320x180 instead. Do brightness and motion change? Why is smaller often fine for analytics?</li>
-<li><strong>Use color.</strong> Read the UV plane too and log the average color. NV12 stores it after the Y plane, at <code>y + pitch * height</code>.</li>
+<li><strong>Use color.</strong> Read the UV plane too and log the average color. NV12 stores it after the Y plane, at <code>y&nbsp;+&nbsp;pitch&nbsp;*&nbsp;height</code>.</li>
 <li><strong>A light meter.</strong> Turn brightness into a stateful event &quot;Dark&quot; with the code from Foundations lesson 3, so the camera can switch on a light. (You&#39;ll need lesson 4&#39;s trick to send events from a frame loop.)</li>
 </ol>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>

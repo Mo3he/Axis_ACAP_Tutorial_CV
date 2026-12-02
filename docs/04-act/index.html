@@ -150,7 +150,7 @@ cv_act[517433]: 1 potted plant in view (best 87%): event ON</code></pre></div>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_act MinConfidence 95</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.cv_act.MinConfidence=95</code></pre></div>
-</div></div><p>Wait about five seconds, until <code>cam.sh logs cv_act</code> shows <code>event OFF</code>, then set it back:</p>
+</div></div><p>Wait about five seconds, until <code>cam.sh&nbsp;logs&nbsp;cv_act</code> shows <code>event&nbsp;OFF</code>, then set it back:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_act MinConfidence 50</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.cv_act.MinConfidence=50</code></pre></div>
@@ -162,9 +162,9 @@ cv_act[517433]: 1 potted plant in view (best 89%): event ON</code></pre></div>
 <p>The overlay text action needs a text overlay that contains the <code>#D</code> code. If you didn&#39;t add one in Foundations lesson 3, go to <strong>Video -&gt; Overlays</strong>, add a <strong>Text</strong> overlay, and type <code>#D</code> in it.</p>
 <ol>
 <li>On the camera&#39;s web page, go to <strong>System -&gt; Events</strong> and open the <strong>Rules</strong> tab.</li>
-<li>Click <strong>Add a rule</strong> and name it <code>Object in view</code>.</li>
+<li>Click <strong>Add a rule</strong> and name it <code>Object&nbsp;in&nbsp;view</code>.</li>
 <li>Under <strong>Condition</strong>, open <strong>Select a condition</strong> and pick <strong>Object present</strong> in the <strong>Application</strong> group. Leave <strong>Invert this condition</strong> off.</li>
-<li>Under <strong>Action</strong>, pick <strong>Use overlay text while the rule is active</strong> and type <code>Object in view</code>.</li>
+<li>Under <strong>Action</strong>, pick <strong>Use overlay text while the rule is active</strong> and type <code>Object&nbsp;in&nbsp;view</code>.</li>
 <li>Click <strong>Save</strong>, and look at the live view as the object comes and goes.</li>
 </ol>
 <p>The steps and screens are the same as in <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>, with this app&#39;s event as the condition. Try other actions too: <strong>Record video while the rule is active</strong> saves clips of exactly the moments the object was there, and <strong>Send MQTT publish message</strong> tells other systems, with the <code>object</code> and <code>count</code> fields included.</p>
@@ -211,11 +211,11 @@ ax_event_handler_declare(events, set, FALSE, &amp;id, NULL, NULL, &amp;error);</
 </ol>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary>The event isn't in the rule editor</summary><p>Make sure the app is running and has logged <code>Model loaded</code>: the declaration disappears when the app stops. Reload the rule editor page. If you changed the frame loop, check that <code>g_main_context_iteration</code> is still called.</p>
+<summary>The event isn't in the rule editor</summary><p>Make sure the app is running and has logged <code>Model&nbsp;loaded</code>: the declaration disappears when the app stops. Reload the rule editor page. If you changed the frame loop, check that <code>g_main_context_iteration</code> is still called.</p>
 </details><details>
 <summary>The event switches on and off all the time</summary><p>The object is near <code>MinConfidence</code>. Raise <code>HoldSeconds</code>, or lower <code>MinConfidence</code> a little.</p>
 </details><details>
-<summary>It never switches on</summary><p>Check the spelling of <code>ObjectType</code> against <code>labels.txt</code>: it must match exactly, such as <code>potted plant</code>, <code>cell phone</code> or <code>traffic light</code>. Then try lesson 3&#39;s app to see what the model finds, and how sure it is.</p>
+<summary>It never switches on</summary><p>Check the spelling of <code>ObjectType</code> against <code>labels.txt</code>: it must match exactly, such as <code>potted&nbsp;plant</code>, <code>cell&nbsp;phone</code> or <code>traffic&nbsp;light</code>. Then try lesson 3&#39;s app to see what the model finds, and how sure it is.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>The model only knows COCO&#39;s 80 objects. In <a href="../05-train/">lesson 5</a> you train your own detector, for the things that matter to you, and run it on the camera.</p>
 
