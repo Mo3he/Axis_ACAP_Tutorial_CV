@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Computer Vision</a>
-      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li class="current"><a href="../05-train/" aria-current="page"><span class="num">5</span>Train your own detector</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#the-files">The files</a></li><li><a href="#1-try-the-trained-sample">1. Try the trained sample</a></li><li><a href="#2-train-it-yourself">2. Train it yourself</a></li><li><a href="#3-use-your-own-pictures">3. Use your own pictures</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#licenses">Licenses</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li class="current"><a href="../05-train/" aria-current="page"><span class="num">5</span>Train your own detector</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#the-files">The files</a></li><li><a href="#1-try-the-trained-sample">1. Try the trained sample</a></li><li><a href="#2-train-it-yourself">2. Train it yourself</a></li><li><a href="#3-use-your-own-pictures">3. Use your own pictures</a></li><li><a href="#what-train-sh-does-and-how-to-do-it-without-it">What train.sh does, and how to do it without it</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#licenses">Licenses</a></li><li><a href="#next">Next</a></li></ol></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -251,6 +251,78 @@ Objects: forklift 212, pallet 388</code></pre></div>
 cp out/* ../app/model/</code></pre></div>
 <p>Export for the other chip too (<code>./train.sh&nbsp;train&nbsp;artpec8</code> and <code>./train.sh export artpec8</code>) if you have both kinds of camera.</p>
 <p><code>prepare</code> puts one picture in five aside for validation, and keeps pictures without boxes as &quot;nothing here&quot; examples.</p>
+<h2 id="what-train-sh-does-and-how-to-do-it-without-it"><a class="anchor" href="#what-train-sh-does-and-how-to-do-it-without-it" aria-hidden="true">#</a>What train.sh does, and how to do it without it</h2>
+<p><code>train.sh</code> is a short script that saves typing. It does two things, and you can do both yourself.</p>
+<p><strong>1. It builds the training image</strong> from <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/train/Dockerfile" target="_blank" rel="noopener"><code>train/Dockerfile</code></a>. The first build downloads about 3 GB; later builds reuse it and take seconds. In the <code>train/</code> folder:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker build --tag acap-tutorial-yolov5-train .</code></pre></div>
+<p>The image is a Python 3.11 system with the CPU versions of PyTorch (for training) and TensorFlow (for the 8-bit export), YOLOv5 at the exact version Axis tested, and Axis&#39;s two patches for the chips, next to it in <code>/opt</code>. It also holds the three helper files: <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/train/steps.sh" target="_blank" rel="noopener"><code>steps.sh</code></a>, <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/train/sample_data.py" target="_blank" rel="noopener"><code>sample_data.py</code></a> and <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/train/prepare_data.py" target="_blank" rel="noopener"><code>prepare_data.py</code></a>.</p>
+<p><strong>2. It runs one step in a container</strong> from that image, for example <code>./train.sh&nbsp;train&nbsp;artpec9</code> runs:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker run --rm --shm-size=2g -v &quot;$PWD:/work&quot; -e HOME=/tmp \
+  acap-tutorial-yolov5-train train artpec9</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--rm</code></td>
+<td>Delete the container when the step ends; the results are in your folder.</td>
+</tr>
+<tr>
+<td><code>--shm-size=2g</code></td>
+<td>PyTorch passes pictures between its helper processes through shared memory; the default 64 MB is too small.</td>
+</tr>
+<tr>
+<td><code>-v&nbsp;&quot;$PWD:/work&quot;</code></td>
+<td>Your <code>train/</code> folder appears as <code>/work</code> in the container, so <code>data/</code>, <code>runs/</code> and <code>out/</code> end up on your computer.</td>
+</tr>
+<tr>
+<td><code>-e&nbsp;HOME=/tmp</code></td>
+<td>Gives the tools a writable home folder for their caches.</td>
+</tr>
+<tr>
+<td><code>train&nbsp;artpec9</code></td>
+<td>The step to run: the image starts <code>steps.sh</code> with these words.</td>
+</tr>
+</tbody></table>
+<p><code>EPOCHS</code>, <code>IMG_SIZE</code> and <code>BATCH</code> are passed with <code>-e</code> too, such as <code>-e&nbsp;EPOCHS=60</code>. With Podman, write <code>podman</code> instead of <code>docker</code>. With Docker on Linux, also add <code>--user &quot;$(id -u):$(id -g)&quot;</code>, or the files are owned by root.</p>
+<h3 id="each-step-by-hand"><a class="anchor" href="#each-step-by-hand" aria-hidden="true">#</a>Each step by hand</h3>
+<p><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/train/steps.sh" target="_blank" rel="noopener"><code>steps.sh</code></a> is what runs inside the container. To type its commands yourself, start a shell in the container instead of a step:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker run --rm -it --shm-size=2g -v &quot;$PWD:/work&quot; -e HOME=/tmp \
+  --entrypoint bash acap-tutorial-yolov5-train</code></pre></div>
+<p>Then, at the container&#39;s prompt, for an ARTPEC-9 camera:</p>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code># sample: download the hard hat pictures into data/ (prepare: python /opt/prepare_data.py raw data)
+python /opt/sample_data.py data
+
+# A copy of YOLOv5 with the ARTPEC-9 patch applied
+cp -r /opt/yolov5 /tmp/yolov5-artpec9
+git -C /tmp/yolov5-artpec9 apply /opt/yolov5_artpec9.patch
+
+# train: start from Axis&#39;s COCO checkpoint for this chip
+mkdir -p runs
+curl -fsSL -o runs/yolov5n_artpec9_coco.pt \
+  https://acap-ml-models.s3.amazonaws.com/yolov5/yolov5n_artpec9_coco_640.pt
+python /tmp/yolov5-artpec9/train.py --data data/dataset.yaml \
+  --weights runs/yolov5n_artpec9_coco.pt --cfg /tmp/yolov5-artpec9/models/yolov5n.yaml \
+  --img 416 --epochs 30 --batch-size 16 --project runs --name artpec9 --exist-ok --workers 2
+
+# export: an 8-bit TensorFlow Lite model
+python /tmp/yolov5-artpec9/export.py --weights runs/artpec9/weights/best.pt \
+  --include tflite --int8 --img 416 --data data/dataset.yaml
+mkdir -p out
+cp runs/artpec9/weights/best-int8.tflite out/artpec9.tflite
+
+# The output&#39;s scale and zero point, and the class names, for the app
+python -c &#39;import tensorflow as tf; i = tf.lite.Interpreter(model_path=&quot;out/artpec9.tflite&quot;); print(*i.get_output_details()[0][&quot;quantization&quot;])&#39; &gt; out/artpec9.txt
+python -c &#39;import yaml; n = yaml.safe_load(open(&quot;data/dataset.yaml&quot;))[&quot;names&quot;]; print(*(n.values() if isinstance(n, dict) else n), sep=&quot;\n&quot;)&#39; &gt; out/labels.txt</code></pre></div>
+<p>For an ARTPEC-8 camera, write <code>artpec8</code> everywhere instead, and add <code>--per-tensor</code> to the <code>export.py</code> line: its DLPU needs one quantization scale for the whole tensor.</p>
+<ul>
+<li><strong><code>sample_data.py</code></strong> downloads one file with 2001 labeled hard hat pictures, picks <code>SAMPLE_SIZE</code> of them at random (600 by default), writes the pictures to <code>data/images/</code>, their boxes to <code>data/labels/</code>, and <code>data/dataset.yaml</code>, which tells YOLOv5 where everything is and what the classes are called. One picture in five goes to validation.</li>
+<li><strong><code>prepare_data.py</code></strong> does the same with your pictures, boxes and <code>classes.txt</code> from <code>raw/</code>.</li>
+<li><strong><code>train.py</code></strong> and <strong><code>export.py</code></strong> are YOLOv5&#39;s own; <code>python /tmp/yolov5-artpec9/train.py --help</code> lists every option.</li>
+</ul>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/05-train/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. Frames, preprocessing and the model are as in lesson 3. The new part is the output.</p>
 <h3 id="1-one-big-table"><a class="anchor" href="#1-one-big-table" aria-hidden="true">#</a>1. One big table</h3>

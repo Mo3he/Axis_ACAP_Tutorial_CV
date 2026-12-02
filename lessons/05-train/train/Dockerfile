@@ -31,6 +31,11 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
         requests scipy thop tqdm seaborn py-cpuinfo && \
     pip install --no-cache-dir --no-deps ultralytics==8.0.232
 
+# YOLOv5 checks its requirements when it starts, and would install
+# opencv-python (it doesn't recognize the headless build) with NumPy 2, which
+# breaks TensorFlow. Everything it needs is already here.
+ENV YOLO_AUTOINSTALL=false
+
 COPY steps.sh sample_data.py prepare_data.py /opt/
 WORKDIR /work
 ENTRYPOINT ["/opt/steps.sh"]

@@ -267,6 +267,79 @@ Export for the other chip too (`./train.sh train artpec8` and `./train.sh export
 
 `prepare` puts one picture in five aside for validation, and keeps pictures without boxes as "nothing here" examples.
 
+## What train.sh does, and how to do it without it
+
+`train.sh` is a short script that saves typing. It does two things, and you can do both yourself.
+
+**1. It builds the training image** from [`train/Dockerfile`](train/Dockerfile). The first build downloads about 3 GB; later builds reuse it and take seconds. In the `train/` folder:
+
+```sh
+docker build --tag acap-tutorial-yolov5-train .
+```
+
+The image is a Python 3.11 system with the CPU versions of PyTorch (for training) and TensorFlow (for the 8-bit export), YOLOv5 at the exact version Axis tested, and Axis's two patches for the chips, next to it in `/opt`. It also holds the three helper files: [`steps.sh`](train/steps.sh), [`sample_data.py`](train/sample_data.py) and [`prepare_data.py`](train/prepare_data.py).
+
+**2. It runs one step in a container** from that image, for example `./train.sh train artpec9` runs:
+
+```sh
+docker run --rm --shm-size=2g -v "$PWD:/work" -e HOME=/tmp \
+  acap-tutorial-yolov5-train train artpec9
+```
+
+| Part | Why |
+| --- | --- |
+| `--rm` | Delete the container when the step ends; the results are in your folder. |
+| `--shm-size=2g` | PyTorch passes pictures between its helper processes through shared memory; the default 64 MB is too small. |
+| `-v "$PWD:/work"` | Your `train/` folder appears as `/work` in the container, so `data/`, `runs/` and `out/` end up on your computer. |
+| `-e HOME=/tmp` | Gives the tools a writable home folder for their caches. |
+| `train artpec9` | The step to run: the image starts `steps.sh` with these words. |
+
+`EPOCHS`, `IMG_SIZE` and `BATCH` are passed with `-e` too, such as `-e EPOCHS=60`. With Podman, write `podman` instead of `docker`. With Docker on Linux, also add `--user "$(id -u):$(id -g)"`, or the files are owned by root.
+
+### Each step by hand
+
+[`steps.sh`](train/steps.sh) is what runs inside the container. To type its commands yourself, start a shell in the container instead of a step:
+
+```sh
+docker run --rm -it --shm-size=2g -v "$PWD:/work" -e HOME=/tmp \
+  --entrypoint bash acap-tutorial-yolov5-train
+```
+
+Then, at the container's prompt, for an ARTPEC-9 camera:
+
+```sh
+# sample: download the hard hat pictures into data/ (prepare: python /opt/prepare_data.py raw data)
+python /opt/sample_data.py data
+
+# A copy of YOLOv5 with the ARTPEC-9 patch applied
+cp -r /opt/yolov5 /tmp/yolov5-artpec9
+git -C /tmp/yolov5-artpec9 apply /opt/yolov5_artpec9.patch
+
+# train: start from Axis's COCO checkpoint for this chip
+mkdir -p runs
+curl -fsSL -o runs/yolov5n_artpec9_coco.pt \
+  https://acap-ml-models.s3.amazonaws.com/yolov5/yolov5n_artpec9_coco_640.pt
+python /tmp/yolov5-artpec9/train.py --data data/dataset.yaml \
+  --weights runs/yolov5n_artpec9_coco.pt --cfg /tmp/yolov5-artpec9/models/yolov5n.yaml \
+  --img 416 --epochs 30 --batch-size 16 --project runs --name artpec9 --exist-ok --workers 2
+
+# export: an 8-bit TensorFlow Lite model
+python /tmp/yolov5-artpec9/export.py --weights runs/artpec9/weights/best.pt \
+  --include tflite --int8 --img 416 --data data/dataset.yaml
+mkdir -p out
+cp runs/artpec9/weights/best-int8.tflite out/artpec9.tflite
+
+# The output's scale and zero point, and the class names, for the app
+python -c 'import tensorflow as tf; i = tf.lite.Interpreter(model_path="out/artpec9.tflite"); print(*i.get_output_details()[0]["quantization"])' > out/artpec9.txt
+python -c 'import yaml; n = yaml.safe_load(open("data/dataset.yaml"))["names"]; print(*(n.values() if isinstance(n, dict) else n), sep="\n")' > out/labels.txt
+```
+
+For an ARTPEC-8 camera, write `artpec8` everywhere instead, and add `--per-tensor` to the `export.py` line: its DLPU needs one quantization scale for the whole tensor.
+
+- **`sample_data.py`** downloads one file with 2001 labeled hard hat pictures, picks `SAMPLE_SIZE` of them at random (600 by default), writes the pictures to `data/images/`, their boxes to `data/labels/`, and `data/dataset.yaml`, which tells YOLOv5 where everything is and what the classes are called. One picture in five goes to validation.
+- **`prepare_data.py`** does the same with your pictures, boxes and `classes.txt` from `raw/`.
+- **`train.py`** and **`export.py`** are YOLOv5's own; `python /tmp/yolov5-artpec9/train.py --help` lists every option.
+
 ## How the code works
 
 Open [`app/main.c`](app/main.c). Frames, preprocessing and the model are as in lesson 3. The new part is the output.
