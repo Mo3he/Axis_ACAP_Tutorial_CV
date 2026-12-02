@@ -10,8 +10,8 @@
   <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/03-detect/">
   <meta property="og:title" content="Detect objects | Computer Vision">
   <meta property="og:description" content="Find every object in view, what it is and where it is, with a detector on the AI accelerator. Use larod&#39;s preprocessing to turn camera frames into model input.">
-  <link rel="stylesheet" href="../assets/base.css">
-  <link rel="stylesheet" href="../assets/tutorial.css">
+  <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=8caa4debcd">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -55,7 +55,7 @@
 <li>a <strong>box</strong>: where it is in the picture</li>
 </ul>
 <p>This lesson uses <strong>SSD MobileNet v2</strong>, trained on the <strong>COCO</strong> dataset: 80 kinds of everyday objects, including people, vehicles, animals and furniture.</p>
-<p><figure><img src="images/detections.webp" alt="A camera snapshot with two detections drawn on it: a potted plant at 89% and a vase at 50%, each with its box." loading="lazy"><figcaption>What the app saw on the ARTPEC-8 test camera, drawn on a snapshot. The model only sees the middle square.</figcaption></figure></p>
+<p><figure><img src="images/detections.webp?v=cc60fef6fb" alt="A camera snapshot with two detections drawn on it: a potted plant at 89% and a vase at 50%, each with its box." loading="lazy"><figcaption>What the app saw on the ARTPEC-8 test camera, drawn on a snapshot. The model only sees the middle square.</figcaption></figure></p>
 <h3 id="four-lists-not-one"><a class="anchor" href="#four-lists-not-one" aria-hidden="true">#</a>Four lists, not one</h3>
 <p>Most detectors need a lot of post-processing to turn raw numbers into boxes. This model includes that step in its last layer, so it returns four ready-made lists:</p>
 <table>
@@ -215,6 +215,6 @@ for (size_t i = 0; i &lt; count; i++) {
     <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
     <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
   </footer>
-  <script src="../assets/tutorial.js"></script>
+  <script src="../assets/tutorial.js?v=db54ca3d60"></script>
 </body>
 </html>

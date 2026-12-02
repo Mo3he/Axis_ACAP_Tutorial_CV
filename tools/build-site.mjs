@@ -19,10 +19,16 @@
 //       each "###" heading inside becomes a tab; the reader's choice is
 //       remembered per group ("os", "runtime", ...) across pages.
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
+
+// A short hash of a file's content, added to its URL (?v=...). A changed
+// image, stylesheet or script gets a new URL, so browsers never show a stale
+// cached copy.
+const versionOf = (file) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex").slice(0, 10);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "docs");
@@ -105,7 +111,13 @@ function markdownRenderer(linkMap, imageDir = null) {
             .replace(/<svg /, '<svg class="diagram-svg" ');
           return `<figure class="diagram">${inline}${title ? `<figcaption>${esc(title)}</figcaption>` : ""}</figure>`;
         }
-        return `<figure><img src="${esc(href)}" alt="${esc(text)}" loading="lazy">${title ? `<figcaption>${esc(title)}</figcaption>` : ""}</figure>`;
+        let src = href;
+        if (imageDir && !/^[a-z]+:/i.test(href)) {
+          const file = path.join(imageDir, href);
+          if (!fs.existsSync(file)) throw new Error(`Missing image: ${path.relative(ROOT, file)}`);
+          src = `${href}?v=${versionOf(file)}`;
+        }
+        return `<figure><img src="${esc(src)}" alt="${esc(text)}" loading="lazy">${title ? `<figcaption>${esc(title)}</figcaption>` : ""}</figure>`;
       },
       code({ text, lang }) {
         if (lang === "tree") return renderTree(text);
@@ -282,8 +294,8 @@ function page({ title, description, depth, body, canonical }) {
   <meta property="og:url" content="${canonical}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
-  <link rel="stylesheet" href="${up}assets/base.css">
-  <link rel="stylesheet" href="${up}assets/tutorial.css">
+  <link rel="stylesheet" href="${up}assets/base.css?v=${versionOf(path.join(ROOT, "site/base.css"))}">
+  <link rel="stylesheet" href="${up}assets/tutorial.css?v=${versionOf(path.join(ROOT, "site/tutorial.css"))}">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -312,7 +324,7 @@ ${body}
     <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
     <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
   </footer>
-  <script src="${up}assets/tutorial.js"></script>
+  <script src="${up}assets/tutorial.js?v=${versionOf(path.join(ROOT, "site/tutorial.js"))}"></script>
 </body>
 </html>
 `;
@@ -478,7 +490,8 @@ function checkLinks() {
   for (const [file, html] of pages) {
     for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
       if (/^(https?:|mailto:|\/)/.test(href)) continue;
-      const [target, hash] = href.split("#");
+      const [withQuery, hash] = href.split("#");
+      const target = withQuery.split("?")[0];
       const targetFile = target ? path.resolve(path.dirname(file), target, "index.html") : file;
       if (!pages.has(targetFile)) {
         if (target && fs.existsSync(path.resolve(path.dirname(file), target))) continue;
