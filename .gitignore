@@ -1,0 +1,6 @@
+node_modules/
+out/
+build/
+.DS_Store
+*.eap
+camera.env

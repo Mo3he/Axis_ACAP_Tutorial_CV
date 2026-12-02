@@ -1,0 +1,177 @@
+---
+title: Classify what the camera sees
+summary: Run a neural network on the camera's AI accelerator and have it name what's in the picture. The four steps every on-camera AI app follows.
+time: 45 minutes
+needs: Lesson 1
+code: yes
+---
+
+# Lesson 2: Classify what the camera sees
+
+## What you'll learn
+
+- What a neural network **model** is, and what "inference" means
+- How to load a model on the camera's AI accelerator with **larod**
+- How to feed it video frames, including converting YUV to RGB
+- How to read the answer: turning a list of numbers into labels
+
+## The idea
+
+A **model** is a trained neural network saved in a file. It takes an input, here a picture, and produces an output, here a score for each of 1000 kinds of things. Running a model once is called **inference**.
+
+This lesson uses **MobileNetV2**, a small, well-known image classifier trained on the ImageNet photo collection. It knows 1000 categories, from "goldfish" and "keyboard" to "studio couch". It answers one question about the whole picture: *what is this?*
+
+Every on-camera AI app follows the same four steps:
+
+![Video frames go from VDO through a YUV to RGB conversion into the model on the AI accelerator, which returns 1001 scores that the app turns into labels.](images/pipeline.webp)
+
+1. **Load** the model on the best AI device the camera has.
+2. **Get frames** from VDO, at the size the model expects (224x224).
+3. **Convert** each frame to what the model wants (RGB) and run inference.
+4. **Read** the scores and turn the highest ones into labels.
+
+### Where the model runs
+
+Axis cameras with an **ARTPEC-8** or **ARTPEC-9** chip have a **DLPU** (deep learning processing unit): a part of the chip built only for running neural networks. It's many times faster than the main processor. **larod** is the camera's service for running models; it offers each processor as a "device":
+
+| Device | Where it runs |
+| --- | --- |
+| `a9-dlpu-tflite` | ARTPEC-9 DLPU |
+| `axis-a8-dlpu-tflite` | ARTPEC-8 DLPU |
+| `cpu-tflite` | The main processor, on any camera: works everywhere, but slow |
+
+The app tries them in that order and uses the first one the camera has. You saw this list in Foundations lesson 1.
+
+The model file is in **TensorFlow Lite** format (`.tflite`) and **quantized**: its numbers are stored as 8-bit integers instead of 32-bit floats. The DLPUs only run quantized models.
+
+## Build, install and run
+
+From lesson 1's folder:
+
+```sh
+cd ../02-classify
+./build.sh
+cam.sh install build/CV_2_Classify_1_0_0_aarch64.eap
+cam.sh start cv_classify
+cam.sh follow cv_classify
+```
+
+The build downloads the model (about 4 MB) from Google's Coral test data and checks its SHA-256 checksum, so you always get exactly the file this lesson was tested with. `acap-build ... -a` then adds the model and its labels to the package.
+
+## What you should see
+
+```text
+cv_classify[3048687]: Using larod device a9-dlpu-tflite
+cv_classify[3048687]: Loading model (the first load on a camera can take a minute)
+cv_classify[3048687]: Model loaded in 17107 ms
+cv_classify[3048687]: Model input 224x224 RGB, 1 outputs
+cv_classify[3212188]: [2.8 ms] studio couch, day bed 27%, dining table, board 22%, four-poster 12%
+cv_classify[3212188]: [2.7 ms] studio couch, day bed 27%, dining table, board 20%, four-poster 10%
+```
+
+Each line shows how long inference took and the three most likely labels. Point the camera at something with a clear subject, like a keyboard, a cup or a car, and watch the answer change.
+
+- **The first model load is slow.** The camera converts the model for its DLPU the first time and keeps the result, so later starts take a few seconds.
+- **How fast is it?** These are the times from this lesson's two test cameras:
+
+  | Camera | Inference |
+  | --- | --- |
+  | ARTPEC-9 (AXIS P3288-LV) | about 3 ms |
+  | ARTPEC-8 (AXIS P3265-LVE) | about 10 ms |
+
+> [!IMPORTANT]
+> **The AI accelerator is shared.** On the ARTPEC-8 test camera this app first measured 87 ms, not 10. AXIS Object Analytics was running on the same camera and keeping the DLPU busy. With it stopped, inference took 10 ms. If your timings look slow, check **Apps** for other AI apps.
+
+Don't expect perfect answers: MobileNetV2 only knows ImageNet's 1000 categories, it looks at the whole picture at once, and it never saw your camera's viewpoint during training. Lesson 3 finds *several* things and *where* they are; lesson 5 trains a model on your own pictures.
+
+## How the code works
+
+Open [`app/main.c`](app/main.c). The four steps are marked in the code.
+
+### 1. Load the model
+
+```c
+larodConnect(&conn, &error);
+const larodDevice* device = larodGetDevice(conn, "a9-dlpu-tflite", 0, &error);
+int model_fd              = open("model/model.tflite", O_RDONLY);
+larodModel* model = larodLoadModel(conn, model_fd, device, LAROD_ACCESS_PRIVATE, "cv_classify", NULL, &error);
+```
+
+`pick_device()` tries the devices in order. `load_model()` also retries for a while if the DLPU reports `LAROD_ERROR_POWER_NOT_AVAILABLE`: right after the camera starts, the accelerator may not be powered up yet.
+
+### 2. Tensors: the model's inputs and outputs
+
+A **tensor** is a block of numbers with a shape. This model has one input, shaped `[1, 224, 224, 3]` (one picture, 224 rows, 224 columns, 3 colors), and one output, shaped `[1, 1001]` (one score per category, plus "background"). larod allocates them for you, and `map_tensor()` maps them into the app's memory, so the app can write the input and read the output directly:
+
+```c
+larodTensor** inputs = larodAllocModelInputs(conn, model, LAROD_FD_PROP_MAP | LAROD_FD_PROP_READWRITE, &num_inputs, NULL, &error);
+uint8_t* input_data  = map_tensor(inputs[0], PROT_READ | PROT_WRITE, &input_size);
+```
+
+The app reads the input's shape from the model instead of assuming 224x224, so the same code works with other image models.
+
+### 3. Frames in, RGB out
+
+The app asks VDO for frames at exactly the model's input size, so the camera does the scaling. It asks for NV12, the format from lesson 1, because some cameras, including ARTPEC-8, can't deliver RGB at all.
+
+The model wants RGB, so `nv12_to_rgb()` converts each pixel with the standard formulas and writes it straight into the input tensor:
+
+```c
+int r = (298 * c + 409 * e + 128) >> 8;
+int g = (298 * c - 100 * d - 208 * e + 128) >> 8;
+int b = (298 * c + 516 * d + 128) >> 8;
+```
+
+`c` is the pixel's brightness (Y) and `d` and `e` are its color (U and V). The model's input rows may also be padded, so the app writes each row at the tensor's own row pitch.
+
+> [!TIP]
+> Converting on the main processor is fine for a small 224x224 picture. Lesson 3 shows larod's built-in **preprocessing**, which converts and scales faster, and is what you'll use for bigger images.
+
+### 4. Run inference and read the scores
+
+```c
+larodRunJob(conn, job, &error);
+```
+
+A **job request** ties the model to its input and output tensors. You create it once and run it for every frame. When `larodRunJob` returns, the output tensor holds one score per category. This model's outputs are quantized too: 0 to 255 stands for 0 to 100%. The app keeps the three highest and looks up their names in `labels.txt`, where line number = category number.
+
+## Try it yourself
+
+1. **Top 5.** Change `TOP_N` to 5.
+2. **Only confident answers.** Log a label only when its score is above 50%, and "not sure" otherwise.
+3. **Run it on the CPU.** Move `"cpu-tflite"` to the top of `PREFERRED_DEVICES`. How much slower is it? That's the DLPU's advantage.
+4. **Watch for one thing.** Log a warning only when "dog" (or another category you can show the camera) is in the top 3.
+
+## If something goes wrong
+
+<details>
+<summary><code>Could not load the model</code></summary>
+
+Check that the build added the model (`-a model/model.tflite` in the `Dockerfile`), and that the model is quantized: the DLPUs only run 8-bit models. A float model fails to load on `a9-dlpu-tflite` and `axis-a8-dlpu-tflite`; it only runs on `cpu-tflite`.
+
+</details>
+
+<details>
+<summary><code>None of the supported larod devices is available</code></summary>
+
+The camera has none of the devices in `PREFERRED_DEVICES`. Foundations lesson 1 lists the devices your camera has; add the right one, or rely on `cpu-tflite`.
+
+</details>
+
+<details>
+<summary><code>Format 'rgb' is not supported</code></summary>
+
+You asked VDO for RGB frames on a camera that can't deliver them. Ask for NV12 and convert, as this lesson does.
+
+</details>
+
+<details>
+<summary>Inference is much slower than the table above</summary>
+
+Another app is probably using the AI accelerator, such as AXIS Object Analytics. Stop it to compare, or accept that the DLPU is shared.
+
+</details>
+
+## Next
+
+Classification names the whole picture. In [lesson 3](../03-detect/README.md) the camera finds *every* object and *where* it is.

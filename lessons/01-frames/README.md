@@ -1,0 +1,157 @@
+---
+title: Read video frames
+summary: Get raw video frames from the camera with the VDO API, look at the pixels, and measure brightness and motion. Every vision app starts here.
+time: 30 minutes
+needs: ACAP Foundations
+code: yes
+---
+
+# Lesson 1: Read video frames
+
+## What you'll learn
+
+- How an app gets video from the camera with **VDO**, the camera's video API
+- What a **YUV (NV12)** frame looks like in memory, and why "row pitch" matters
+- How to process every frame in a loop, and give each frame back when you're done
+- A first, simple piece of computer vision: brightness and motion
+
+## The idea
+
+The camera's image pipeline already does the hard work: it reads the sensor, fixes exposure and color, and can scale the picture to any size. VDO lets your app tap into that pipeline and ask for its own **stream**: a size, a format and a frame rate. It then hands you one frame at a time, as a block of memory.
+
+This app asks for a small 640x360 stream at 10 frames per second. Once a second it looks at the frame and logs two numbers:
+
+| Number | What it is |
+| --- | --- |
+| **brightness** | The average pixel value: 0 is black, 255 is white. |
+| **motion** | How much the picture changed since the last sample. Above 8, the app adds `<-- something moved`. |
+
+It's simple, but it's real image processing, running on the camera. Lesson 2 replaces the arithmetic with a neural network.
+
+## Build, install and run
+
+If you haven't done the [ACAP Foundations](https://axis.mohome.net/Axis_ACAP_Tutorials/) yet, do lessons 0 and 1 there first: they set up Docker or Podman, `camera.env` and `cam.sh`. Then get this track's code and build the lesson:
+
+```sh
+git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_CV.git
+cd Axis_ACAP_Tutorial_CV/lessons/01-frames
+./build.sh
+cam.sh install build/CV_1_Frames_1_0_0_aarch64.eap
+cam.sh start cv_frames
+cam.sh follow cv_frames
+```
+
+`cam.sh` comes from the Foundations repository. If your new terminal doesn't find it, run `source camera.env` in the `Axis_ACAP_Tutorials` folder first.
+
+## What you should see
+
+```text
+cv_frames[3046166]: Stream: 640x360 NV12, row pitch 640 bytes
+cv_frames[3046166]: brightness 106.3 / 255   motion   0.0
+cv_frames[3046166]: brightness 132.4 / 255   motion  27.0   <-- something moved
+cv_frames[3046166]: brightness 133.1 / 255   motion   0.8
+cv_frames[3046166]: brightness 133.0 / 255   motion   0.2
+```
+
+Wave your hand in front of the camera, or cover the lens, and watch both numbers jump. The first jump in this log is the camera adjusting its exposure right after the stream started: to the app, that looks like motion too.
+
+## How the code works
+
+Open [`app/main.c`](app/main.c).
+
+### 1. Describe the stream you want
+
+```c
+vdo_map_set_uint32(settings, "format", VDO_FORMAT_YUV);
+vdo_map_set_string(settings, "subformat", "NV12");
+vdo_map_set_pair32u(settings, "resolution", resolution);
+vdo_map_set_double(settings, "framerate", FPS);
+
+g_autoptr(VdoStream) stream = vdo_stream_new(settings, NULL, &error);
+```
+
+A `VdoMap` is a list of settings. The camera scales the picture to the resolution you ask for, in hardware, so you never have to resize anything yourself.
+
+VDO may adjust your request, so read back what you actually got:
+
+```c
+unsigned width  = vdo_map_get_uint32(info, "width", WIDTH);
+unsigned height = vdo_map_get_uint32(info, "height", HEIGHT);
+unsigned pitch  = vdo_map_get_uint32(info, "pitch", width);
+```
+
+### 2. What an NV12 frame looks like
+
+NV12 is the format every Axis camera can deliver. It stores the picture in two parts, one after the other:
+
+| Part | Size | Holds |
+| --- | --- | --- |
+| **Y plane** | `pitch x height` bytes | Brightness, one byte per pixel: a grayscale picture |
+| **UV plane** | `pitch x height / 2` bytes | Color: one U and one V byte, shared by each 2x2 block of pixels |
+
+This app only needs brightness, so it reads the Y plane and ignores the color.
+
+The **pitch** (or stride) is the number of bytes from the start of one row to the start of the next. It's often the same as the width, but the camera may pad rows to a convenient size, so always step through rows with the pitch:
+
+```c
+const uint8_t* line = y + (size_t)row * pitch;
+```
+
+### 3. The frame loop
+
+```c
+while (running) {
+    g_autoptr(VdoBuffer) buffer = vdo_stream_get_buffer(stream, &error);
+    ...
+    const uint8_t* y = vdo_buffer_get_data(buffer);
+    ...
+    vdo_stream_buffer_unref(stream, &buffer, &error);
+}
+```
+
+`vdo_stream_get_buffer` waits for the next frame. When you're done with it, `vdo_stream_buffer_unref` gives it back, so VDO can fill it again. VDO only has a few buffers per stream: an app that forgets to give them back stops getting frames.
+
+> [!NOTE]
+> This app runs its own loop instead of a GLib main loop, like the Foundations lessons did. That's normal for vision apps: their work is driven by frames arriving. Lesson 4 shows what to do when such an app also needs GLib, for example to send events.
+
+### 4. Brightness and motion
+
+`measure()` averages the Y plane over a grid of 32x18 blocks. Brightness is the average of all blocks; motion is how much the blocks changed since the last sample. Comparing blocks rather than single pixels means a bit of sensor noise doesn't count as motion.
+
+### 5. When the camera reconfigures video
+
+```c
+if (vdo_error_is_expected(&error)) {
+    syslog(LOG_INFO, "Video restarted (%s), exiting", error->message);
+    return EXIT_SUCCESS;
+}
+```
+
+When someone changes, for example, the image rotation, the camera restarts its video pipeline and every stream ends with an "expected" error. The app exits cleanly, and because its `runMode` is `respawn`, the camera starts it again with a fresh stream.
+
+## Try it yourself
+
+1. **Faster.** Change `FPS` to `30` and measure every frame instead of once a second. Does the camera keep up? Watch the CPU load under **System -> Logs**.
+2. **Smaller.** Ask for 320x180 instead. Do brightness and motion change? Why is smaller often fine for analytics?
+3. **Use color.** Read the UV plane too and log the average color. NV12 stores it after the Y plane, at `y + pitch * height`.
+4. **A light meter.** Turn brightness into a stateful event "Dark" with the code from Foundations lesson 3, so the camera can switch on a light. (You'll need lesson 4's trick to send events from a frame loop.)
+
+## If something goes wrong
+
+<details>
+<summary><code>Could not create the VDO stream</code></summary>
+
+The camera can't deliver the stream you asked for, for example a resolution larger than the sensor or a format it doesn't support. Check the size, and that the app's manifest asks for the `video` group: without it, the app isn't allowed to read video.
+
+</details>
+
+<details>
+<summary>The app stops logging after a few frames</summary>
+
+It's probably not giving frames back. Every `vdo_stream_get_buffer` needs a matching `vdo_stream_buffer_unref`.
+
+</details>
+
+## Next
+
+Your app can see. In [lesson 2](../02-classify/README.md) it learns what it's looking at, with a neural network on the camera's AI accelerator.

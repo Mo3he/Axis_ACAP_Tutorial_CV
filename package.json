@@ -1,0 +1,14 @@
+{
+  "name": "axis-acap-tutorial-cv",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "site": "node tools/build-site.mjs",
+    "screenshots": "node tools/screenshots.mjs"
+  },
+  "devDependencies": {
+    "marked": "18.4.0",
+    "playwright": "1.62.1",
+    "sharp": "0.35.6"
+  }
+}

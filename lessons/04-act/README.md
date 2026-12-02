@@ -1,0 +1,178 @@
+---
+title: Act on what it sees
+summary: Turn detections into a camera event, on while a chosen object is in view, so the camera's own rules can record, publish MQTT, show text or switch a light.
+time: 30 minutes
+needs: Lesson 3
+code: yes
+---
+
+# Lesson 4: Act on what it sees
+
+## What you'll learn
+
+- How to turn many noisy detections into **one clear signal**
+- Why a detector needs a **hold time**, and how to choose one
+- How to send a **stateful event** from a frame loop, and the GLib detail that makes it work
+- How to connect that event to any action with a **rule**, without more code
+
+## The idea
+
+Lesson 3 logged what the model saw, many times a second. Nobody wants a recording or an alarm per frame. What people want is a simple state: *is there a person in view right now, yes or no?*
+
+This app watches for one kind of object and sends a **stateful event**, **Object present**, that is on while it's in view. You met stateful events in [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/). Once the event exists, the camera's rule editor can do anything with it: record video, publish MQTT, call a webhook, show text on the video or switch an output.
+
+Detectors flicker: an object at 52% one frame may be at 48% the next, or hidden behind someone for a moment. So the app switches the event **on at once**, but **off only after** the object has been missing for `HoldSeconds`.
+
+![A timeline: the event switches on as soon as a person is seen, stays on while they are hidden for a moment, and switches off HoldSeconds after they leave. A rule's action runs while the event is on.](images/timeline.webp)
+
+## Settings
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `ObjectType` | `person` | Which object to watch for: any name in `labels.txt`, such as `car`, `dog` or `bicycle` |
+| `MinConfidence` | `50` | How sure, in percent, the model must be to count an object |
+| `MinCount` | `1` | How many of them must be in view, for "three or more people" |
+| `HoldSeconds` | `3` | How long the object must be gone before the event switches off |
+
+The app reads them once a second, so changes take effect at once.
+
+## Build, install and run
+
+```sh
+cd ../04-act
+./build.sh
+cam.sh install build/CV_4_Act_1_0_0_aarch64.eap
+cam.sh start cv_act
+cam.sh follow cv_act
+```
+
+Watch for something your camera can see. Our ARTPEC-8 test camera looks at a plant:
+
+```sh
+cam.sh set cv_act ObjectType "potted plant"
+```
+
+## What you should see
+
+```text
+cv_act[517433]: Watching for potted plant (at least 1, 50% sure, held 3 s)
+cv_act[517433]: Using larod device axis-a8-dlpu-tflite
+cv_act[517433]: Model loaded in 3211 ms
+cv_act[517433]: Model input 300x300 RGB
+cv_act[517433]: Frames: 300x300 NV12, row pitch 300
+cv_act[517433]: 1 potted plant in view (best 87%): event ON
+```
+
+Now make the plant "disappear" by asking for more certainty than the model has:
+
+```sh
+cam.sh set cv_act MinConfidence 95
+cam.sh set cv_act MinConfidence 50
+```
+
+```text
+cv_act[517433]: No potted plant for 3 s: event OFF
+cv_act[517433]: 1 potted plant in view (best 89%): event ON
+```
+
+With the default `person`, just walk in and out of view.
+
+## Make a rule
+
+1. On the camera's web page, go to **System -> Events** and open the **Rules** tab.
+2. Click **Add a rule** and name it `Object in view`.
+3. Under **Condition**, open **Select a condition** and pick **Object present** in the **Application** group. Leave **Invert this condition** off.
+4. Under **Action**, pick **Use overlay text while the rule is active** and type `Object in view`.
+5. Click **Save**, and look at the live view as the object comes and goes.
+
+The steps and screens are the same as in [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/), with this app's event as the condition. Try other actions too: **Record video while the rule is active** saves clips of exactly the moments the object was there, and **Send MQTT publish message** tells other systems, with the `object` and `count` fields included.
+
+## How the code works
+
+Open [`app/main.c`](app/main.c). The model, preprocessing and frame loop are lesson 3's. The new parts are marked `NEW`.
+
+### 1. Declare the event
+
+```c
+ax_event_key_value_set_add_key_value(set, "topic2", "tnsaxis", "ObjectPresent", ...);
+ax_event_key_value_set_add_key_value(set, "active", NULL, &off, AX_VALUE_TYPE_BOOL, NULL);
+ax_event_key_value_set_mark_as_data(set, "active", NULL, NULL);
+ax_event_key_value_set_add_key_value(set, "object", NULL, "", AX_VALUE_TYPE_STRING, NULL);
+ax_event_key_value_set_add_key_value(set, "count", NULL, &zero, AX_VALUE_TYPE_INT, NULL);
+...
+ax_event_handler_declare(events, set, FALSE, &id, NULL, NULL, &error);
+```
+
+`FALSE` makes it stateful, and `active` is its state. `object` and `count` are extra data that rules and MQTT messages can use.
+
+### 2. Count matching objects
+
+```c
+for (size_t i = 0; i < count; i++) {
+    size_t cls = (size_t)out[OUT_CLASSES][i];
+    if (cls < num_labels && g_strcmp0(labels[cls], config.object) == 0 &&
+        out[OUT_SCORES][i] >= config.min_confidence) {
+        matching++;
+    }
+}
+```
+
+### 3. On at once, off after the hold time
+
+```c
+if (matching >= config.min_count) {
+    last_seen_ms = now;
+    if (!present) { present = TRUE; send_event(..., TRUE, ...); }
+} else if (present && now - last_seen_ms > config.hold_seconds * 1000.0) {
+    present = FALSE;
+    send_event(..., FALSE, ...);
+}
+```
+
+The app only sends an event when the state **changes**, not every frame.
+
+### 4. Let GLib do its work
+
+```c
+while (g_main_context_iteration(NULL, FALSE)) {
+}
+```
+
+The event library does its work, including finishing the declaration, through GLib's **main loop**. The Foundations apps ran that loop, `g_main_loop_run()`, so it just happened. This app spends its time in its own frame loop instead, so after each frame it lets GLib handle anything that's waiting. Without these two lines the declaration never completes, the event never appears in the rule editor, and there is no error message to tell you why.
+
+> [!TIP]
+> Any app with its own loop, not just this one, needs this if it uses events, parameter callbacks or other GLib-based APIs.
+
+## Try it yourself
+
+1. **A crowd alarm.** Set `ObjectType` to `person` and `MinCount` to `3`. Make a rule that records video while the event is on.
+2. **Only in one part of the picture.** Count an object only if the middle of its box is in the left half. Add the side as a setting.
+3. **Several objects.** Let `ObjectType` take a list such as `cat,dog`, and count both.
+4. **How long was it there?** When the event switches off, log how long it was on.
+
+## If something goes wrong
+
+<details>
+<summary>The event isn't in the rule editor</summary>
+
+Make sure the app is running and has logged `Model loaded`: the declaration disappears when the app stops. Reload the rule editor page. If you changed the frame loop, check that `g_main_context_iteration` is still called.
+
+</details>
+
+<details>
+<summary>The event switches on and off all the time</summary>
+
+The object is near `MinConfidence`. Raise `HoldSeconds`, or lower `MinConfidence` a little.
+
+</details>
+
+<details>
+<summary>It never switches on</summary>
+
+Check the spelling of `ObjectType` against `labels.txt`: it must match exactly, such as `potted plant`, `cell phone` or `traffic light`. Then try lesson 3's app to see what the model finds, and how sure it is.
+
+</details>
+
+## Next
+
+The model only knows COCO's 80 objects. In lesson 5 you train your own detector, for the things that matter to you, and run it on the camera.

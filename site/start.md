@@ -1,0 +1,36 @@
+---
+title: Computer vision
+---
+
+## What you'll build
+
+Four small apps, each one step further than the last:
+
+1. **Frames.** Read live video in your app and measure brightness and motion, with no AI at all.
+2. **Classify.** Run a neural network on the camera's AI accelerator and name what's in the picture.
+3. **Detect.** Find each object in view, what it is and where it is.
+4. **Act.** Turn detections into a camera event, so the camera's own rules can record, publish MQTT or show text.
+
+Training your own detector, and comparing YOLO versions on the camera, are coming next.
+
+## Before you start
+
+Do the [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) first. This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings and events. You don't need to know anything about AI or computer vision: each lesson explains the ideas as they come up.
+
+## Which camera?
+
+The lessons run AI models on the camera's **DLPU** (deep learning processing unit), an accelerator built into the camera's chip. Check your camera's chip on its product page or datasheet.
+
+| Chip | AI accelerator | How fast |
+| --- | --- | --- |
+| ARTPEC-9 | DLPU | Fastest: the detector in lesson 3 takes about 12 ms per frame |
+| ARTPEC-8 | DLPU | Fast: about 10 ms for lesson 2's classifier, slower when other AI apps share the DLPU |
+| CV25 | Ambarella CVFlow | Its accelerator needs models in another format, so the apps fall back to the CPU |
+| ARTPEC-7 and older | None | The apps fall back to the CPU, which is much slower |
+
+> [!NOTE]
+> Built-in analytics such as AXIS Object Analytics use the same DLPU. If your app is slower than the numbers in a lesson, that's a likely reason.
+
+## The models
+
+The lessons use small, well-known models from the [Coral model zoo](https://coral.ai/models/), already converted for the camera: MobileNetV2 to classify and SSD MobileNet v2 to detect. They are trained on public datasets (ImageNet and COCO) and are released under the Apache 2.0 license. Each lesson's `Dockerfile` downloads its model and checks its SHA-256, so the build always uses the same file.
