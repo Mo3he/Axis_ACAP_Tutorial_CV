@@ -309,7 +309,7 @@ ${body}
       <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
       <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
     </div>
-    <p>&copy; Mo3he &middot; BSD 3-Clause</p>
+    <p>&copy; Weston Blieden &middot; BSD 3-Clause</p>
     <p class="fine">Independent, community-developed tutorials. Not an official Axis product and not affiliated with, endorsed by, or supported by Axis Communications AB.</p>
   </footer>
   <script src="${up}assets/tutorial.js"></script>
