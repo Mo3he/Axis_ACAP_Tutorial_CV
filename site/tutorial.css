@@ -324,10 +324,20 @@ main.lesson {
 .tree .built code {
   color: var(--muted);
 }
+/* Long file names and paths may break anywhere, so narrow screens never
+   scroll sideways. */
+p code,
+li code,
+td code {
+  overflow-wrap: anywhere;
+}
 @media (max-width: 640px) {
   .tree,
   .tree li {
     grid-template-columns: 1fr;
+  }
+  .tree-name {
+    white-space: normal;
   }
   .tree-desc {
     padding-left: calc(var(--d) * 1.35rem + 1.5rem);

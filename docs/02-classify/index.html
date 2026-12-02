@@ -11,7 +11,7 @@
   <meta property="og:title" content="Classify what the camera sees | Computer Vision">
   <meta property="og:description" content="Run a neural network on the camera&#39;s AI accelerator and have it name what&#39;s in the picture. The four steps every on-camera AI app follows.">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=ef2a1b300c">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -136,7 +136,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_classify&quot;
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
-  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep cv_classify</code></pre></div>
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i cv_classify</code></pre></div>
 </div></div><p>The build downloads the model (about 4 MB) from Google&#39;s Coral test data and checks its SHA-256 checksum, so you always get exactly the file this lesson was tested with. <code>acap-build&nbsp;...&nbsp;-a</code> then adds the model and its labels to the package.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_classify[3323041]: Using larod device a9-dlpu-tflite

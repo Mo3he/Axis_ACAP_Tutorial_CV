@@ -24,7 +24,7 @@ The lessons run AI models on the camera's **DLPU** (deep learning processing uni
 | --- | --- | --- |
 | ARTPEC-9 | DLPU | About 3 ms |
 | ARTPEC-8 | DLPU | About 10 ms, slower when other AI apps share the DLPU |
-| CV25 | Ambarella CVFlow | Its accelerator needs models in another format, so the apps fall back to the much slower CPU |
+| Ambarella CV25 and CV75 | CVFlow | Its accelerator needs models in another format, so the apps fall back to the much slower CPU |
 | ARTPEC-7 and older | None | The apps fall back to the much slower CPU |
 
 > [!NOTE]

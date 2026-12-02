@@ -11,7 +11,7 @@
   <meta property="og:title" content="Read video frames | Computer Vision">
   <meta property="og:description" content="Get raw video frames from the camera with the VDO API, look at the pixels, and measure brightness and motion. Every vision app starts here.">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=ef2a1b300c">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -90,7 +90,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_frames&quot;
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
-  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep cv_frames</code></pre></div>
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i cv_frames</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_frames[3046166]: Stream: 640x360 NV12, row pitch 640 bytes
 cv_frames[3046166]: brightness 106.3 / 255   motion   0.0
@@ -151,7 +151,7 @@ unsigned pitch  = vdo_map_get_uint32(info, &quot;pitch&quot;, width);</code></pr
     vdo_stream_buffer_unref(stream, &amp;buffer, &amp;error);
 }</code></pre></div>
 <p><code>vdo_stream_get_buffer</code> waits for the next frame. When you&#39;re done with it, <code>vdo_stream_buffer_unref</code> gives it back, so VDO can fill it again. VDO only has a few buffers per stream: an app that forgets to give them back stops getting frames.</p>
-<div class="callout note"><strong>Note</strong><p>This app runs its own loop instead of a GLib main loop, like the Foundations lessons did. That&#39;s normal for vision apps: their work is driven by frames arriving. Lesson 4 shows what to do when such an app also needs GLib, for example to send events.</p>
+<div class="callout note"><strong>Note</strong><p>This app runs its own loop instead of a GLib main loop, unlike the Foundations lessons. That&#39;s normal for vision apps: their work is driven by frames arriving. Lesson 4 shows what to do when such an app also needs GLib, for example to send events.</p>
 </div>
 <h3 id="4-brightness-and-motion"><a class="anchor" href="#4-brightness-and-motion" aria-hidden="true">#</a>4. Brightness and motion</h3>
 <p><code>measure()</code> averages the Y plane over a grid of 32x18 blocks. Brightness is the average of all blocks; motion is how much the blocks changed since the last sample. Comparing blocks rather than single pixels means a bit of sensor noise doesn&#39;t count as motion.</p>

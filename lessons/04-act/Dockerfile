@@ -6,8 +6,8 @@ ARG UBUNTU_VERSION=24.04
 
 FROM docker.io/axisecp/acap-native-sdk:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION}
 
-# A pretrained, 8-bit quantized SSD MobileNet v2 object detector (COCO, 90
-# classes) from Google's Coral test data. Pinned to a commit and checked by SHA-256 so every
+# A pretrained, 8-bit quantized SSD MobileNet v2 object detector (COCO, 80
+# classes, numbered up to 90) from Google's Coral test data. Pinned to a commit and checked by SHA-256 so every
 # build uses exactly the same model.
 ARG MODEL_BASE=https://raw.githubusercontent.com/google-coral/test_data/104342d2d3480b3e66203073dac24f4e2dbb4c41
 WORKDIR /opt/app/model

@@ -79,7 +79,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_act"
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep cv_act
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i cv_act
 ```
 <!-- /tabs -->
 
@@ -114,7 +114,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 ```
 <!-- /tabs -->
 
-Wait about five seconds, until `cam.sh logs cv_act` shows `event OFF`, then set it back:
+Wait about five seconds, until `cam.sh logs cv_act` (or the `systemlog.cgi` request from above) shows `event OFF`, then set it back:
 
 <!-- tabs:install -->
 ### cam.sh

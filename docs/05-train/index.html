@@ -11,7 +11,7 @@
   <meta property="og:title" content="Train your own detector | Computer Vision">
   <meta property="og:description" content="Train a YOLOv5 object detector on your own pictures, on your own computer, and run it on the camera&#39;s AI accelerator. Start with a ready-made hard hat dataset.">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=ef2a1b300c">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -116,7 +116,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_5_YOLO_1_
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_yolo&quot;
 # cam.sh follow repeats this every 2 seconds and prints only new lines
-curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep cv_yolo</code></pre></div>
+curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i cv_yolo</code></pre></div>
 </div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_yolo[562250]: Using larod device axis-a8-dlpu-tflite with model/artpec8.tflite
 cv_yolo[562250]: Loading model (the first load on a camera can take a minute)
 cv_yolo[562250]: Model loaded in 2682 ms
@@ -381,7 +381,9 @@ duplicate = found[k].cls == found[i].cls &amp;&amp; iou(&amp;found[k], &amp;foun
 </details><details>
 <summary><code>The model's output doesn't match ... labels</code></summary><p><code>labels.txt</code> must list exactly the classes the model was trained on. Copy all of <code>out/</code> into <code>app/model/</code> together, after the same export.</p>
 </details><details>
-<summary><code>No model in app/model/ for this camera's AI accelerator</code></summary><p>There&#39;s no model for this camera&#39;s chip in the package. Export one with <code>./train.sh export artpec8</code> or <code>artpec9</code>, copy it in, and build again.</p>
+<summary><code>No model in app/model/ for this camera's AI accelerator</code></summary><p>There&#39;s no model in the package at all. Export one with <code>./train.sh export artpec8</code> or <code>artpec9</code>, copy it in, and build again.</p>
+</details><details>
+<summary>The log says <code>Using larod device cpu-tflite with model/artpec9.tflite</code> on an ARTPEC-8 camera (or the other way round)</summary><p>The package has a model for the other chip only. The app still runs, with that model on the CPU, but much more slowly. Train and export for this camera&#39;s chip too (<code>./train.sh&nbsp;train&nbsp;artpec8</code>, then <code>./train.sh export artpec8</code>), copy the files in, and build again. On cameras without either DLPU, such as ARTPEC-7 or Ambarella models, this line is expected.</p>
 </details><details>
 <summary>The model finds nothing on the camera, but did well in training</summary><p>The camera&#39;s view looks different from the training pictures: other angles, distances or light. Add pictures from this camera to the dataset and train again. Also try a lower <code>MinConfidence</code>.</p>
 </details><h2 id="licenses"><a class="anchor" href="#licenses" aria-hidden="true">#</a>Licenses</h2>

@@ -11,7 +11,7 @@
   <meta property="og:title" content="Detect objects | Computer Vision">
   <meta property="og:description" content="Find every object in view, what it is and where it is, with a detector on the AI accelerator. Use larod&#39;s preprocessing to turn camera frames into model input.">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=ef2a1b300c">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -145,7 +145,7 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_detect&quot;
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
-  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep cv_detect</code></pre></div>
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i cv_detect</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>On the ARTPEC-9 test camera, looking into a living room:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_detect[3208114]: Model loaded in 1143 ms

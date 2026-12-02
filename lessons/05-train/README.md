@@ -84,7 +84,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_5_YOLO_1_0_0_aarch6
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_yolo"
 # cam.sh follow repeats this every 2 seconds and prints only new lines
-curl -s --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep cv_yolo
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i cv_yolo
 ```
 <!-- /tabs -->
 
@@ -427,7 +427,14 @@ Podman's virtual machine can only reach folders in your home folder. Keep the tu
 <details>
 <summary><code>No model in app/model/ for this camera's AI accelerator</code></summary>
 
-There's no model for this camera's chip in the package. Export one with `./train.sh export artpec8` or `artpec9`, copy it in, and build again.
+There's no model in the package at all. Export one with `./train.sh export artpec8` or `artpec9`, copy it in, and build again.
+
+</details>
+
+<details>
+<summary>The log says <code>Using larod device cpu-tflite with model/artpec9.tflite</code> on an ARTPEC-8 camera (or the other way round)</summary>
+
+The package has a model for the other chip only. The app still runs, with that model on the CPU, but much more slowly. Train and export for this camera's chip too (`./train.sh train artpec8`, then `./train.sh export artpec8`), copy the files in, and build again. On cameras without either DLPU, such as ARTPEC-7 or Ambarella models, this line is expected.
 
 </details>
 

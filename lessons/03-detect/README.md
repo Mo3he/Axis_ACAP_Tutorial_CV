@@ -74,7 +74,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_detect"
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep cv_detect
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i cv_detect
 ```
 <!-- /tabs -->
 

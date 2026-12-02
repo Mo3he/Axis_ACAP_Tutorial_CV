@@ -1,5 +1,10 @@
 # Changelog
 
+## Documentation updates, final review, December 2026
+
+- Lesson 5 explains the log line you get when the package only has a model for the other chip; the chip table includes Ambarella CV75.
+- `cam.sh logs` matches the app name in any case and keeps core dump IDs; the `curl` versions use `grep -i`.
+
 ## Documentation updates, December 2026
 
 - Lesson 5 explains what `train.sh` does and shows every step as plain commands, to run without the script. The training image no longer lets YOLOv5 install packages when it starts: it was installing NumPy 2 on every run.

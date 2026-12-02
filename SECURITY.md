@@ -1,4 +1,4 @@
-# Security Policy
+# Security policy
 
 This is an independent, community-developed ACAP package. It is not an official
 Axis Communications product and is provided on a best-effort basis.

@@ -89,9 +89,11 @@ control() {
 }
 
 logs() {
-	# Keep every line that mentions the app: its own messages plus what the
-	# system says about it (crashes from the kernel, restarts from systemd).
-	api "$BASE/axis-cgi/admin/systemlog.cgi" | grep -F -- "$1" || true
+	# Keep every line that mentions the app, in any case: its own messages
+	# plus what the system says about it (crashes from the kernel, restarts
+	# from systemd, settings from parhand). Core dump IDs name only the camera
+	# and process ID, so keep those too.
+	api "$BASE/axis-cgi/admin/systemlog.cgi" | grep -i -E -- "$1|Core dump ID" || true
 }
 
 cmd=${1:-help}
@@ -130,7 +132,9 @@ install)
 	5) result="$result (the package doesn't fit this camera: check the architecture and AXIS OS version with cam.sh info)" ;;
 	10) result="$result (unspecified error: check the architecture with cam.sh info, and the camera's log with cam.sh logs)" ;;
 	27) result="$result (an app with the same appName but another vendorId is installed; remove it first with: cam.sh remove <appName>)" ;;
+	29) result="$result (the manifest.json in the package is not valid)" ;;
 	53) result="$result (the app's vendorId doesn't match Developer Mode: set VENDOR_ID in camera.env and build again)" ;;
+	54) result="$result (Developer Mode doesn't allow something in this app's manifest)" ;;
 	esac
 	echo "install $(basename "$1"): $result"
 	case "$result" in OK*) ;; *) exit 1 ;; esac

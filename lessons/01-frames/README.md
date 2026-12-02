@@ -68,7 +68,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_frames"
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep cv_frames
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i cv_frames
 ```
 <!-- /tabs -->
 
@@ -153,7 +153,7 @@ while (running) {
 `vdo_stream_get_buffer` waits for the next frame. When you're done with it, `vdo_stream_buffer_unref` gives it back, so VDO can fill it again. VDO only has a few buffers per stream: an app that forgets to give them back stops getting frames.
 
 > [!NOTE]
-> This app runs its own loop instead of a GLib main loop, like the Foundations lessons did. That's normal for vision apps: their work is driven by frames arriving. Lesson 4 shows what to do when such an app also needs GLib, for example to send events.
+> This app runs its own loop instead of a GLib main loop, unlike the Foundations lessons. That's normal for vision apps: their work is driven by frames arriving. Lesson 4 shows what to do when such an app also needs GLib, for example to send events.
 
 ### 4. Brightness and motion
 
