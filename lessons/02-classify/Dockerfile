@@ -13,8 +13,8 @@ ARG MODEL_BASE=https://raw.githubusercontent.com/google-coral/test_data/104342d2
 WORKDIR /opt/app/model
 RUN curl -fsSL -o model.tflite "$MODEL_BASE/mobilenet_v2_1.0_224_quant.tflite" && \
     curl -fsSL -o labels.txt "$MODEL_BASE/imagenet_labels.txt" && \
-    echo "7aad0c74c5e3c06e5eb3c827e13304fdd68a83da6087d92ee169c24ff9fd4776  model.tflite" | sha256sum -c - && \
-    echo "b8aaeb5630c62626a7d124a05c0e14230a7ffdd2136a31d0190a4fb71c1d82f1  labels.txt" | sha256sum -c -
+    printf '%s\n' "7aad0c74c5e3c06e5eb3c827e13304fdd68a83da6087d92ee169c24ff9fd4776  model.tflite" "b8aaeb5630c62626a7d124a05c0e14230a7ffdd2136a31d0190a4fb71c1d82f1  labels.txt" >SHA256SUMS && \
+    sha256sum -c SHA256SUMS && rm SHA256SUMS
 
 WORKDIR /opt/app
 COPY app/ ./
