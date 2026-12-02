@@ -13,6 +13,16 @@ Downloaded by each lesson's `Dockerfile` from a pinned commit of [google-coral/t
 
 The models were trained by Google on the ImageNet and COCO datasets. See the [Coral model page](https://coral.ai/models/) for details.
 
+## Lesson 5: YOLOv5
+
+| Component | License | Use |
+| --- | --- | --- |
+| [YOLOv5](https://github.com/ultralytics/yolov5) by Ultralytics, commit `95ebf68f` | AGPL-3.0 | Training and export, downloaded into the training container |
+| Axis YOLOv5 patches and COCO checkpoints for ARTPEC-8 and ARTPEC-9, from the [Axis Model Zoo](https://github.com/AxisCommunications/axis-model-zoo/blob/main/docs/yolov5.md) | AGPL-3.0 | Applied to YOLOv5; the starting point for training |
+| The trained models in `lessons/05-train/app/model/` (`artpec8.tflite`, `artpec9.tflite`) | AGPL-3.0 | Included in lesson 5's package, with the license as `model/YOLOv5_LICENSE.txt` |
+| [Hard Hats dataset](https://universe.roboflow.com/roboflow-universe-projects/hard-hats-fhbh5) by Roboflow Universe Projects, via [keremberke/hard-hat-detection](https://huggingface.co/datasets/keremberke/hard-hat-detection) | CC BY 4.0 | Sample training data, downloaded by `train.sh sample`; the models above were trained on 480 of its pictures |
+| PyTorch, TensorFlow, OpenCV and other Python packages in the training container | BSD, Apache-2.0 and similar | Training only, not distributed |
+
 ## Used to build the lessons
 
 | Component | License | Use |

@@ -4,14 +4,13 @@ title: Computer vision
 
 ## What you'll build
 
-Four small apps, each one step further than the last:
+Five small apps, each one step further than the last:
 
 1. **Frames.** Read live video in your app and measure brightness and motion, with no AI at all.
 2. **Classify.** Run a neural network on the camera's AI accelerator and name what's in the picture.
 3. **Detect.** Find each object in view, what it is and where it is.
 4. **Act.** Turn detections into a camera event, so the camera's own rules can record, publish MQTT or show text.
-
-Training your own detector, and comparing YOLO versions on the camera, are coming next.
+5. **Train.** Train a YOLOv5 detector on your own pictures, on your own computer, and run it on the camera.
 
 ## Before you start
 
@@ -34,3 +33,5 @@ The lessons run AI models on the camera's **DLPU** (deep learning processing uni
 ## The models
 
 The lessons use small, well-known models from the [Coral model zoo](https://coral.ai/models/), already converted for the camera: MobileNetV2 to classify and SSD MobileNet v2 to detect. They are trained on public datasets (ImageNet and COCO) and are released under the Apache 2.0 license. Each lesson's `Dockerfile` downloads its model and checks its SHA-256, so the build always uses the same file.
+
+Lesson 5 trains [YOLOv5](https://github.com/ultralytics/yolov5) with Axis' patch for its accelerators, starting from Axis' COCO checkpoints. YOLOv5, the patch and models trained with them are licensed under the AGPL-3.0.

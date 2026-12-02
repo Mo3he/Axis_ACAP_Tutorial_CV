@@ -1,0 +1,347 @@
+---
+title: Train your own detector
+summary: Train a YOLOv5 object detector on your own pictures, on your own computer, and run it on the camera's AI accelerator. Start with a ready-made hard hat dataset.
+time: 1 to 2 hours, mostly waiting for training
+needs: Lesson 3
+code: yes
+---
+
+# Lesson 5: Train your own detector
+
+## What you'll learn
+
+- What **training** a detector means, and why you start from a model that's already trained
+- How to train **YOLOv5** for an ARTPEC-8 or ARTPEC-9 camera, in a container on your own computer
+- How to read the training results: **precision**, **recall** and **mAP**
+- How to make a dataset from your own camera's pictures
+- How an app reads YOLOv5's raw output: **dequantize**, **filter** and **NMS**
+
+## The idea
+
+Lesson 3's detector knows 80 everyday things. To find something else, such as a hard hat, a forklift or your cat, you **train** a model on pictures of it, with a box drawn around each one.
+
+Training from nothing needs huge datasets and days on a GPU. Instead you start from a model that has already learned to see shapes, edges and objects in general, and teach it your few classes. That's called **transfer learning**, and it works with a few hundred pictures and a laptop.
+
+![Pictures with boxes go to training with YOLOv5 on your computer, then export to an 8-bit TFLite file, which the app runs on the camera's DLPU](images/steps.webp)
+
+### Why YOLOv5, and why per chip
+
+**YOLOv5** is a popular, well-documented family of detectors. Axis has tested it on its accelerators and provides:
+
+- a small **patch** for the YOLOv5 code that swaps two building blocks for ones the DLPU runs fast (a `ReLU6` activation, and a 5x5 first layer). ARTPEC-8 gets one extra change: layer sizes in multiples of 12.
+- **checkpoints**: YOLOv5 models already trained on the COCO dataset with that patch, one per chip. These are the starting point for your training.
+
+So a model is trained for one chip. The app in this lesson carries one model for each, and picks the right one on the camera.
+
+### 8 bits
+
+The DLPU calculates with 8-bit integers, not the decimal numbers training uses. **Exporting** the model converts it, and records how to turn each 8-bit value back into a real number: `real = (byte - zero_point) * scale`. ARTPEC-8 needs one scale per layer (`--per-tensor`), ARTPEC-9 can have one per channel, which is a little more accurate.
+
+## The files
+
+```tree
+05-train/
+├── train/                    the training kit, runs in a container
+│   ├── train.sh              ./train.sh sample | prepare | train | export
+│   ├── Dockerfile            Python, PyTorch, TensorFlow and YOLOv5 (CPU only)
+│   ├── steps.sh              what each train.sh step runs, inside the container
+│   ├── sample_data.py        downloads the hard hat sample
+│   ├── prepare_data.py       turns your own labeled pictures into a dataset
+│   ├── data/                 (built) the dataset
+│   ├── runs/                 (built) training results, per chip
+│   └── out/                  (built) the exported model files
+├── app/
+│   ├── main.c                the detector app: YOLOv5 output parsing
+│   └── model/                artpec8/9.tflite, their .txt scales, labels.txt
+├── build.sh
+└── Dockerfile
+```
+
+`app/model/` already holds models trained on the sample, so you can build and run the app first, and train later.
+
+## 1. Try the trained sample
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cd ../05-train
+./build.sh
+cam.sh install build/CV_5_YOLO_1_0_0_aarch64.eap
+cam.sh start cv_yolo
+cam.sh follow cv_yolo
+```
+
+### curl
+
+```sh
+cd ../05-train
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_5_YOLO_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_yolo"
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep cv_yolo
+```
+<!-- /tabs -->
+
+```text
+cv_yolo[562250]: Using larod device axis-a8-dlpu-tflite with model/artpec8.tflite
+cv_yolo[562250]: Model loaded in 2682 ms
+cv_yolo[562250]: Model input 416x416 RGB
+cv_yolo[562250]: Output: 10647 candidates x (5 + 2 classes), scale 0.00524339, zero point 2
+cv_yolo[562250]: Frames: 416x416 NV12, row pitch 416
+cv_yolo[562250]: [79.0 ms] 0 objects: none above the minimum confidence
+```
+
+The sample model knows two classes: `hardhat`, and `no-hardhat` (a head without one). A person walking into view should show up as `no-hardhat`, and with a helmet on, as `hardhat`. Our test cameras look at empty rooms, so they log `0 objects`. On our test cameras a frame takes about 34 ms on ARTPEC-9 and 80 to 110 ms on ARTPEC-8.
+
+## 2. Train it yourself
+
+The training kit runs in a container, like the build, so it works the same on Windows, Linux and macOS. It uses the processor, not a graphics card. On an Apple M4 Pro, training the sample takes about 20 minutes per chip; an older laptop may need an hour or more.
+
+> [!IMPORTANT]
+> Give Docker or Podman enough of your computer. On macOS and Windows they run in a virtual machine: set it to **8 GB of memory or more** and as many CPUs as you can spare. Docker Desktop: **Settings -> Resources**. Podman: `podman machine stop`, then `podman machine set --cpus 8 --memory 12288` and `podman machine start`.
+
+### Get the sample data
+
+```sh
+cd train
+./train.sh sample
+```
+
+```text
+Downloading the sample dataset (115 MB)...
+480 training and 120 validation pictures in data/
+Objects: hardhat 1422, no-hardhat 275
+```
+
+The first run also builds the training image (about 3 GB). The sample is a random 600 of the 2001 pictures in the test part of the [Hard Hats dataset](https://universe.roboflow.com/roboflow-universe-projects/hard-hats-fhbh5) by Roboflow Universe Projects, under CC BY 4.0. Each picture in `data/images/` has a label file in `data/labels/` with one line per object:
+
+```text
+0 0.358203 0.360547 0.132031 0.239844
+```
+
+That's the class (0 is `hardhat`), then the box's center x and y, its width and its height, all as fractions of the picture.
+
+### Train
+
+Use `artpec9` or `artpec8`, whichever your camera has (`cam.sh info` shows it):
+
+```sh
+./train.sh train artpec9
+```
+
+```text
+activation: nn.ReLU6()
+Transferred 342/349 items from runs/yolov5n_artpec9_coco.pt
+      Epoch    GPU_mem   box_loss   obj_loss   cls_loss  Instances       Size
+       0/29         0G     0.1181     0.0239    0.02539         69        416: 100%|██████████| 30/30 [00:30<00:00]
+                 Class     Images  Instances          P          R      mAP50   mAP50-95
+                   all        120        323    0.00290       0.33    0.00352   0.000889
+...
+      29/29         0G    0.04438    0.01949   0.002585         71        416: 100%|██████████| 30/30 [00:36<00:00]
+                   all        120        323      0.866      0.805      0.863      0.388
+               hardhat        120        271      0.858      0.803      0.857      0.398
+            no-hardhat        120         52      0.875      0.807      0.869      0.378
+```
+
+- `activation: nn.ReLU6()` confirms the Axis patch is in use.
+- `Transferred 342/349 items` is the transfer learning: everything but the last layer, which is new because your classes are new, comes from Axis' COCO model.
+- An **epoch** is one pass over all the training pictures. After each one, the model is tested on the validation pictures, which it never trains on.
+- The **losses** are how wrong the model still is about boxes (`box_loss`), about whether something is there at all (`obj_loss`) and about which class it is (`cls_loss`). They should go down.
+
+How to read the results:
+
+| Column | Means | Here |
+| --- | --- | --- |
+| **P**, precision | Of the boxes the model drew, how many were right | 87% |
+| **R**, recall | Of the real objects, how many it found | 81% |
+| **mAP50** | One number for both, over all confidence levels; a box counts if it overlaps the real one by at least half | 0.86 |
+| **mAP50-95** | The same, but stricter about how exactly the box fits | 0.39 |
+
+The best version of the model is saved as `runs/artpec9/weights/best.pt`. `EPOCHS`, `IMG_SIZE` and `BATCH` change the defaults (30, 416 and 16), for example `EPOCHS=60 ./train.sh train artpec9`.
+
+### Export
+
+```sh
+./train.sh export artpec9
+```
+
+```text
+Input [1, 416, 416, 3] uint8, output [1, 10647, 7] uint8
+Wrote out/artpec9.tflite, out/artpec9.txt (scale 0.00760545, zero point 1) and out/labels.txt (2 classes)
+```
+
+Copy the files into the app, then build and install it as in step 1:
+
+```sh
+cp out/* ../app/model/
+cd ..
+./build.sh
+```
+
+The app picks `artpec9.tflite` or `artpec8.tflite` by the camera's chip, so `app/model/` can hold both.
+
+## 3. Use your own pictures
+
+A good dataset matters more than anything else. Some rules of thumb:
+
+- **At least 100 to 200 pictures per class**, from the camera that will run the model, or one like it.
+- **Variety**: different times of day, distances, angles and backgrounds. The model learns what you show it, and nothing else.
+- **Some pictures with none of your objects.** They teach the model what *not* to detect.
+- **Box every object** in every picture, tightly. A missed object teaches the model to ignore it.
+
+### Take pictures with the camera
+
+`image.cgi` returns a snapshot. This takes one every 5 seconds, 200 times:
+
+```sh
+mkdir -p raw
+for i in $(seq 1 200); do
+  curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+    "http://$CAM/axis-cgi/jpg/image.cgi" -o "raw/pic-$i.jpg"
+  sleep 5
+done
+```
+
+Move things around, change the light and walk through the scene while it runs.
+
+### Draw the boxes
+
+[makesense.ai](https://www.makesense.ai/) is a free labeling tool that runs in your browser; the pictures stay on your computer.
+
+1. Click **Get Started**, drop in the pictures from `raw/`, and choose **Object Detection**.
+2. Create your labels, in a fixed order, such as `forklift` and `pallet`.
+3. Draw a box around every object in every picture, and pick its label.
+4. Choose **Actions -> Export Annotations**, and the **YOLO** format. You get a zip file with one `.txt` file per picture.
+
+Unzip the `.txt` files into `raw/`, next to the pictures, and write the labels, in the same order, into `raw/classes.txt`:
+
+```text
+forklift
+pallet
+```
+
+### Prepare, train and export
+
+```sh
+mv data data-sample          # keep the sample for later
+./train.sh prepare
+./train.sh train artpec9
+./train.sh export artpec9
+```
+
+```text
+160 training and 40 validation pictures in data/
+Objects: forklift 212, pallet 388
+```
+
+`prepare` puts one picture in five aside for validation, and keeps pictures without boxes as "nothing here" examples.
+
+## How the app works
+
+Open [`app/main.c`](app/main.c). Frames, preprocessing and the model are as in lesson 3. The new part is the output.
+
+### 1. One big table
+
+YOLOv5 doesn't sort out its answers. For a 416x416 picture it always returns **10647 candidates**, each a row of `5 + classes` bytes:
+
+| Bytes | Meaning |
+| --- | --- |
+| `x`, `y`, `w`, `h` | the box's center and size, as fractions of the picture |
+| `objectness` | how sure it is that *something* is there |
+| one per class | how sure it is that it's that class |
+
+### 2. Dequantize
+
+```c
+#define VALUE(byte) (((int)(byte) - zero_point) * scale)
+```
+
+The bytes become real numbers with the export's scale and zero point, which the app reads from `model/artpec9.txt` at startup.
+
+### 3. Filter
+
+```c
+float objectness = VALUE(row[4]);
+if (objectness < threshold) {
+    continue;  // most rows are empty background: skip them early
+}
+...
+float score = objectness * best;  // how sure, of this class
+```
+
+Most candidates are background with a tiny objectness, so checking it first skips almost all of the table quickly. A candidate's score is its objectness times its best class score; `MinConfidence` (40% by default) is the cut-off.
+
+### 4. Non-maximum suppression (NMS)
+
+Several neighboring candidates usually find the same object. **NMS** keeps the best one:
+
+```c
+qsort(found, count, sizeof(*found), by_score);       // best first
+...
+duplicate = found[k].cls == found[i].cls && iou(&found[k], &found[i]) > IOU_THRESHOLD;
+```
+
+Going from best to worst, a box is dropped when it overlaps one already kept, of the same class, by more than 45%. The overlap measure is **IoU**, intersection over union: the shared area divided by the combined area.
+
+## Try it yourself
+
+1. **A safety alarm.** Combine this app with lesson 4: send an event while a `no-hardhat` is in view.
+2. **Bigger model.** Set `MODEL=yolov5s` when training. It's more accurate and slower; compare the times on the camera.
+3. **Smaller pictures.** Train with `IMG_SIZE=320`. How much faster is the app, and how much lower is mAP?
+4. **More epochs.** Train for 60 epochs. Does mAP keep rising, or level off?
+
+## If something goes wrong
+
+<details>
+<summary>Training stops with <code>No space left on device</code> or <code>Bus error</code></summary>
+
+The training's helper processes ran out of shared memory. `train.sh` gives the container 2 GB (`--shm-size=2g`); if you run the container yourself, add that option.
+
+</details>
+
+<details>
+<summary>Training is killed, or the computer slows to a crawl</summary>
+
+The container ran out of memory. Give Docker or Podman more (see step 2), or train with `BATCH=8`.
+
+</details>
+
+<details>
+<summary><code>statfs ...: no such file or directory</code> with Podman on macOS</summary>
+
+Podman's virtual machine can only reach folders in your home folder. Keep the tutorial code somewhere under `/Users/<you>`.
+
+</details>
+
+<details>
+<summary><code>The model's output doesn't match ... labels</code></summary>
+
+`labels.txt` must list exactly the classes the model was trained on. Copy all of `out/` into `app/model/` together, after the same export.
+
+</details>
+
+<details>
+<summary><code>No model in app/model/ for this camera's AI accelerator</code></summary>
+
+There's no model for this camera's chip in the package. Export one with `./train.sh export artpec8` or `artpec9`, copy it in, and build again.
+
+</details>
+
+<details>
+<summary>The model finds nothing on the camera, but did well in training</summary>
+
+The camera's view looks different from the training pictures: other angles, distances or light. Add pictures from this camera to the dataset and train again. Also try a lower `MinConfidence`.
+
+</details>
+
+## Licenses
+
+YOLOv5 and the Axis patch are licensed under the **AGPL-3.0**, and so are models trained with them. The models in `app/model/` and in this lesson's signed package include that license as `model/YOLOv5_LICENSE.txt`. If you ship a product with a YOLOv5 model, read the [YOLOv5 license](https://github.com/ultralytics/yolov5/blob/master/LICENSE) first. The app code itself is BSD 3-Clause like the rest of this tutorial.
+
+## Next
+
+You've gone from reading frames to running a model you trained yourself. From here, the [Overlays track](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/) draws your detections on the video, and the [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) sends them to other systems.

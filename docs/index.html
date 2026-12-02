@@ -41,14 +41,14 @@
   <main class="wrap landing">
     <article class="prose wide">
 <h2 id="what-youll-build"><a class="anchor" href="#what-youll-build" aria-hidden="true">#</a>What you&#39;ll build</h2>
-<p>Four small apps, each one step further than the last:</p>
+<p>Five small apps, each one step further than the last:</p>
 <ol>
 <li><strong>Frames.</strong> Read live video in your app and measure brightness and motion, with no AI at all.</li>
 <li><strong>Classify.</strong> Run a neural network on the camera&#39;s AI accelerator and name what&#39;s in the picture.</li>
 <li><strong>Detect.</strong> Find each object in view, what it is and where it is.</li>
 <li><strong>Act.</strong> Turn detections into a camera event, so the camera&#39;s own rules can record, publish MQTT or show text.</li>
+<li><strong>Train.</strong> Train a YOLOv5 detector on your own pictures, on your own computer, and run it on the camera.</li>
 </ol>
-<p>Training your own detector, and comparing YOLO versions on the camera, are coming next.</p>
 <h2 id="before-you-start"><a class="anchor" href="#before-you-start" aria-hidden="true">#</a>Before you start</h2>
 <p>Do the <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">Foundations lessons</a> first. This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings and events. You don&#39;t need to know anything about AI or computer vision: each lesson explains the ideas as they come up.</p>
 <h2 id="which-camera"><a class="anchor" href="#which-camera" aria-hidden="true">#</a>Which camera?</h2>
@@ -86,6 +86,7 @@
 </div>
 <h2 id="the-models"><a class="anchor" href="#the-models" aria-hidden="true">#</a>The models</h2>
 <p>The lessons use small, well-known models from the <a href="https://coral.ai/models/" target="_blank" rel="noopener">Coral model zoo</a>, already converted for the camera: MobileNetV2 to classify and SSD MobileNet v2 to detect. They are trained on public datasets (ImageNet and COCO) and are released under the Apache 2.0 license. Each lesson&#39;s <code>Dockerfile</code> downloads its model and checks its SHA-256, so the build always uses the same file.</p>
+<p>Lesson 5 trains <a href="https://github.com/ultralytics/yolov5" target="_blank" rel="noopener">YOLOv5</a> with Axis&#39; patch for its accelerators, starting from Axis&#39; COCO checkpoints. YOLOv5, the patch and models trained with them are licensed under the AGPL-3.0.</p>
 
     </article>
     <section class="path" id="lessons">
@@ -95,6 +96,7 @@
 <li><a href="02-classify/"><span class="num">2</span><strong>Classify what the camera sees</strong><span>Run a neural network on the camera&#39;s AI accelerator and have it name what&#39;s in the picture. The four steps every on-camera AI app follows.</span><small>45 minutes</small></a></li>
 <li><a href="03-detect/"><span class="num">3</span><strong>Detect objects</strong><span>Find every object in view, what it is and where it is, with a detector on the AI accelerator. Use larod&#39;s preprocessing to turn camera frames into model input.</span><small>45 minutes</small></a></li>
 <li><a href="04-act/"><span class="num">4</span><strong>Act on what it sees</strong><span>Turn detections into a camera event, on while a chosen object is in view, so the camera&#39;s own rules can record, publish MQTT, show text or switch a light.</span><small>30 minutes</small></a></li>
+<li><a href="05-train/"><span class="num">5</span><strong>Train your own detector</strong><span>Train a YOLOv5 object detector on your own pictures, on your own computer, and run it on the camera&#39;s AI accelerator. Start with a ready-made hard hat dataset.</span><small>1 to 2 hours, mostly waiting for training</small></a></li>
       </ol>
     </section>
     

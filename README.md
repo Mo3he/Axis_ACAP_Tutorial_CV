@@ -25,8 +25,7 @@ This is the computer vision track of the [ACAP tutorials](https://github.com/Mo3
 | [2. Classify what the camera sees](lessons/02-classify/README.md) | Load a model with larod, run it on the DLPU, turn scores into labels |
 | [3. Detect objects](lessons/03-detect/README.md) | Run a detector, read boxes, classes and scores, use larod preprocessing |
 | [4. Act on what it sees](lessons/04-act/README.md) | Turn detections into a stateful event for the camera's rules |
-
-Training your own YOLO detector and comparing YOLO versions on the camera are planned next.
+| [5. Train your own detector](lessons/05-train/README.md) | Train YOLOv5 on your own pictures in a container, export it for ARTPEC-8 or ARTPEC-9, parse its output |
 
 ## Compatibility
 
@@ -118,4 +117,4 @@ The packages and `out/device-tests.json` go on a draft GitHub release, which `ac
 
 ## License
 
-The code and text in this repository are licensed under BSD 3-Clause (see [LICENSE](LICENSE)). The models downloaded at build time are Apache-2.0; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The code and text in this repository are licensed under BSD 3-Clause (see [LICENSE](LICENSE)). The models downloaded at build time are Apache-2.0. Lesson 5's YOLOv5 models are AGPL-3.0, like YOLOv5 itself. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

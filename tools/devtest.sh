@@ -118,6 +118,11 @@ for spec in "${CAMS[@]}"; do
 			check "loads the model" log_has cv_detect "Model loaded in" 180
 			check "detects" log_has cv_detect "ms\] [0-9]* object"
 			;;
+		cv_yolo)
+			check "picks a model for its chip" log_has cv_yolo "Using larod device .* with model/artpec"
+			check "loads the model" log_has cv_yolo "Model loaded in" 180
+			check "parses YOLOv5 output" log_has cv_yolo "ms\] [0-9]* object"
+			;;
 		cv_act)
 			cam set cv_act ObjectType person >/dev/null
 			check "reads its settings" log_has cv_act "Watching for person"
