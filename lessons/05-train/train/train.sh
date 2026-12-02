@@ -29,11 +29,21 @@ if [ -z "$RUNTIME" ]; then
 fi
 
 image=acap-tutorial-yolov5-train
-"$RUNTIME" build --tag "$image" . >/dev/null
+echo "==> Building the training image (the first time takes a while: it downloads about 3 GB)"
+"$RUNTIME" build --tag "$image" .
+
+# Docker on Linux runs containers as root, which would leave data/, runs/
+# and out/ owned by root. Run as you instead. (Podman, and Docker Desktop on
+# macOS and Windows, already map files to your user.)
+user=""
+if [ "$RUNTIME" = docker ] && [ "$(uname -s)" = Linux ]; then
+	user="--user $(id -u):$(id -g)"
+fi
 
 # PyTorch passes pictures between processes through shared memory, and the
 # container default (64 MB) is far too small for that.
-exec "$RUNTIME" run --rm --shm-size=2g -v "$PWD:/work" \
+# shellcheck disable=SC2086 # $user is empty or two words on purpose
+exec "$RUNTIME" run --rm --shm-size=2g -v "$PWD:/work" $user -e HOME=/tmp \
 	-e EPOCHS="${EPOCHS:-30}" -e IMG_SIZE="${IMG_SIZE:-416}" -e BATCH="${BATCH:-16}" \
 	-e MODEL="${MODEL:-yolov5n}" -e SAMPLE_SIZE="${SAMPLE_SIZE:-600}" \
 	"$image" "$@"

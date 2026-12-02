@@ -28,14 +28,14 @@ Training from nothing needs huge datasets and days on a GPU. Instead you start f
 
 **YOLOv5** is a popular, well-documented family of detectors. Axis has tested it on its accelerators and provides:
 
-- a small **patch** for the YOLOv5 code that swaps two building blocks for ones the DLPU runs fast (a `ReLU6` activation, and a 5x5 first layer). ARTPEC-8 gets one extra change: layer sizes in multiples of 12.
+- a small **patch** for the YOLOv5 code, one per chip. Both switch the activation to `ReLU6`, which the DLPU runs fast. The ARTPEC-9 patch also uses a 5x5 first layer; the ARTPEC-8 patch instead rounds every layer's width to a multiple of 12.
 - **checkpoints**: YOLOv5 models already trained on the COCO dataset with that patch, one per chip. These are the starting point for your training.
 
 So a model is trained for one chip. The app in this lesson carries one model for each, and picks the right one on the camera.
 
 ### 8 bits
 
-The DLPU calculates with 8-bit integers, not the decimal numbers training uses. **Exporting** the model converts it, and records how to turn each 8-bit value back into a real number: `real = (byte - zero_point) * scale`. ARTPEC-8 needs one scale per layer (`--per-tensor`), ARTPEC-9 can have one per channel, which is a little more accurate.
+The DLPU calculates with 8-bit integers, not the decimal numbers training uses. **Exporting** the model converts it, and records how to turn each 8-bit value back into a real number: `real = (byte - zero_point) * scale`. ARTPEC-8 needs one scale per tensor (`--per-tensor`), ARTPEC-9 can have one per channel, which is a little more accurate.
 
 ## The files
 
@@ -60,6 +60,8 @@ The DLPU calculates with 8-bit integers, not the decimal numbers training uses. 
 `app/model/` already holds models trained on the sample, so you can build and run the app first, and train later.
 
 ## 1. Try the trained sample
+
+From the previous lesson's folder, move to this one, then build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -88,6 +90,7 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/admin/systemlog
 
 ```text
 cv_yolo[562250]: Using larod device axis-a8-dlpu-tflite with model/artpec8.tflite
+cv_yolo[562250]: Loading model (the first load on a camera can take a minute)
 cv_yolo[562250]: Model loaded in 2682 ms
 cv_yolo[562250]: Model input 416x416 RGB
 cv_yolo[562250]: Output: 10647 candidates x (5 + 2 classes), scale 0.00524339, zero point 2
@@ -102,9 +105,20 @@ The sample model knows two classes: `hardhat`, and `no-hardhat` (a head without 
 The training kit runs in a container, like the build, so it works the same on Windows, Linux and macOS. It uses the processor, not a graphics card. On an Apple M4 Pro, training the sample takes about 20 minutes per chip; an older laptop may need an hour or more.
 
 > [!IMPORTANT]
-> Give Docker or Podman enough of your computer. On macOS and Windows they run in a virtual machine: set it to **8 GB of memory or more** and as many CPUs as you can spare. Docker Desktop: **Settings -> Resources**. Podman: `podman machine stop`, then `podman machine set --cpus 8 --memory 12288` and `podman machine start`.
+> Give Docker or Podman enough of your computer: **8 GB of memory or more**, and as many CPUs as you can spare. On Linux they use the whole computer already. Otherwise:
+>
+> - **macOS, Docker Desktop:** **Settings -> Resources**.
+> - **macOS, Podman:** `podman machine stop`, then `podman machine set --cpus 8 --memory 12288` and `podman machine start`.
+> - **Windows** (Docker Desktop or Podman, both in WSL 2): WSL decides. Create or edit `%UserProfile%\.wslconfig` with these two lines, then run `wsl --shutdown` in PowerShell and start Ubuntu again:
+>
+>   ```ini
+>   [wsl2]
+>   memory=12GB
+>   ```
 
 ### Get the sample data
+
+The first time you run `train.sh`, it builds the training image: it downloads about 3 GB, and takes from a few minutes to half an hour depending on your connection.
 
 ```sh
 cd train
@@ -117,7 +131,7 @@ Downloading the sample dataset (115 MB)...
 Objects: hardhat 1422, no-hardhat 275
 ```
 
-The first run also builds the training image (about 3 GB). The sample is a random 600 of the 2001 pictures in the test part of the [Hard Hats dataset](https://universe.roboflow.com/roboflow-universe-projects/hard-hats-fhbh5) by Roboflow Universe Projects, under CC BY 4.0. Each picture in `data/images/` has a label file in `data/labels/` with one line per object:
+The sample is a random 600 of the 2001 pictures in the test part of the [Hard Hats dataset](https://universe.roboflow.com/roboflow-universe-projects/hard-hats-fhbh5) by Roboflow Universe Projects, under CC BY 4.0. Each picture in `data/images/` has a label file in `data/labels/` with one line per object:
 
 ```text
 0 0.358203 0.360547 0.132031 0.239844
@@ -148,7 +162,7 @@ Transferred 342/349 items from runs/yolov5n_artpec9_coco.pt
 ```
 
 - `activation: nn.ReLU6()` confirms the Axis patch is in use.
-- `Transferred 342/349 items` is the transfer learning: everything but the last layer, which is new because your classes are new, comes from Axis' COCO model.
+- `Transferred 342/349 items` is the transfer learning: everything but the last layer, which is new because your classes are new, comes from Axis's COCO model.
 - An **epoch** is one pass over all the training pictures. After each one, the model is tested on the validation pictures, which it never trains on.
 - The **losses** are how wrong the model still is about boxes (`box_loss`), about whether something is there at all (`obj_loss`) and about which class it is (`cls_loss`). They should go down.
 
@@ -193,11 +207,14 @@ A good dataset matters more than anything else. Some rules of thumb:
 - **Some pictures with none of your objects.** They teach the model what *not* to detect.
 - **Box every object** in every picture, tightly. A missed object teaches the model to ignore it.
 
+Run everything in this section from the `train/` folder.
+
 ### Take pictures with the camera
 
 `image.cgi` returns a snapshot. This takes one every 5 seconds, 200 times:
 
 ```sh
+cd train
 mkdir -p raw
 for i in $(seq 1 200); do
   curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
@@ -233,14 +250,25 @@ mv data data-sample          # keep the sample for later
 ./train.sh export artpec9
 ```
 
+`prepare` prints how many pictures and objects it found, for example:
+
 ```text
 160 training and 40 validation pictures in data/
 Objects: forklift 212, pallet 388
 ```
 
+Then replace the sample models in the app with yours. Remove **both** chips' sample models first: a leftover `artpec8.tflite` would otherwise run on an ARTPEC-8 camera with your new labels, and give nonsense without any error.
+
+```sh
+rm -f ../app/model/artpec8.* ../app/model/artpec9.*
+cp out/* ../app/model/
+```
+
+Export for the other chip too (`./train.sh train artpec8` and `./train.sh export artpec8`) if you have both kinds of camera.
+
 `prepare` puts one picture in five aside for validation, and keeps pictures without boxes as "nothing here" examples.
 
-## How the app works
+## How the code works
 
 Open [`app/main.c`](app/main.c). Frames, preprocessing and the model are as in lesson 3. The new part is the output.
 
@@ -340,8 +368,8 @@ The camera's view looks different from the training pictures: other angles, dist
 
 ## Licenses
 
-YOLOv5 and the Axis patch are licensed under the **AGPL-3.0**, and so are models trained with them. The models in `app/model/` and in this lesson's signed package include that license as `model/YOLOv5_LICENSE.txt`. If you ship a product with a YOLOv5 model, read the [YOLOv5 license](https://github.com/ultralytics/yolov5/blob/master/LICENSE) first. The app code itself is BSD 3-Clause like the rest of this tutorial.
+YOLOv5 and the Axis patch are licensed under the **AGPL-3.0**, and Ultralytics, YOLOv5's maker, states that models trained with it are covered by the AGPL-3.0 too. The models in `app/model/` and in this lesson's signed package include that license as `model/YOLOv5_LICENSE.txt`. If you ship a product with a YOLOv5 model, read the [YOLOv5 license](https://github.com/ultralytics/yolov5/blob/master/LICENSE) first. The app code itself is BSD 3-Clause like the rest of this tutorial.
 
 ## Next
 
-You've gone from reading frames to running a model you trained yourself. From here, the [Overlays track](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/) draws your detections on the video, and the [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) sends them to other systems.
+You've gone from reading frames to running a model you trained yourself. From here, the [Overlays track](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/) draws your detections on the video, and the IoT track, coming soon, will send them to other systems.

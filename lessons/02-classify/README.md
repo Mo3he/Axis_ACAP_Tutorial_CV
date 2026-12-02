@@ -46,7 +46,7 @@ The model file is in **TensorFlow Lite** format (`.tflite`) and **quantized**: i
 
 ## Build, install and run
 
-From lesson 1's folder:
+From the previous lesson's folder, move to this one, then build, install and start the app:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -79,17 +79,17 @@ The build downloads the model (about 4 MB) from Google's Coral test data and che
 ## What you should see
 
 ```text
-cv_classify[3048687]: Using larod device a9-dlpu-tflite
-cv_classify[3048687]: Loading model (the first load on a camera can take a minute)
-cv_classify[3048687]: Model loaded in 17107 ms
-cv_classify[3048687]: Model input 224x224 RGB, 1 outputs
-cv_classify[3212188]: [2.8 ms] studio couch, day bed 27%, dining table, board 22%, four-poster 12%
-cv_classify[3212188]: [2.7 ms] studio couch, day bed 27%, dining table, board 20%, four-poster 10%
+cv_classify[3323041]: Using larod device a9-dlpu-tflite
+cv_classify[3323041]: Loading model (the first load on a camera can take a minute)
+cv_classify[3323041]: Model loaded in 661 ms
+cv_classify[3323041]: Model input 224x224 RGB, 1 output
+cv_classify[3323041]: [2.7 ms] jigsaw puzzle 72% | dining table, board 13% | quilt, comforter, comfort, puff 3%
+cv_classify[3323041]: [2.7 ms] jigsaw puzzle 58% | dining table, board 18% | quilt, comforter, comfort, puff 4%
 ```
 
-Each line shows how long inference took and the three most likely labels. Point the camera at something with a clear subject, like a keyboard, a cup or a car, and watch the answer change.
+Each line shows how long inference took and the three most likely labels, separated by `|`. One label can have several names, such as `dining table, board`. Here the camera looks at a room with a table and a sofa, and MobileNetV2 is not very sure what it sees: that's typical for a classifier on a whole room. Point the camera at something with a clear subject, like a keyboard, a cup or a car, and watch the answer change.
 
-- **The first model load is slow.** The camera converts the model for its DLPU the first time and keeps the result, so later starts take a few seconds.
+- **The first model load is slow.** The camera converts the model for its DLPU the first time, which took 17 seconds on the ARTPEC-9 test camera, and keeps the result. Later starts take under a second, as in the log above.
 - **How fast is it?** These are the times from this lesson's two test cameras:
 
   | Camera | Inference |
@@ -104,7 +104,17 @@ Don't expect perfect answers: MobileNetV2 only knows ImageNet's 1000 categories,
 
 ## How the code works
 
-Open [`app/main.c`](app/main.c). The four steps are marked in the code.
+### 0. Asking for the AI accelerator
+
+The manifest has one new resource:
+
+```json
+"deepLearningProcessor": { "enabled": true, "required": false }
+```
+
+`enabled` gives the app access to the DLPU, if the camera has one. With `required: false` the app still installs on cameras without one, where it falls back to the CPU; with `true`, installing it on such a camera fails, which is right for an app that's useless without the accelerator.
+
+Now open [`app/main.c`](app/main.c). The four steps are marked in the code.
 
 ### 1. Load the model
 
@@ -112,7 +122,8 @@ Open [`app/main.c`](app/main.c). The four steps are marked in the code.
 larodConnect(&conn, &error);
 const larodDevice* device = larodGetDevice(conn, "a9-dlpu-tflite", 0, &error);
 int model_fd              = open("model/model.tflite", O_RDONLY);
-larodModel* model = larodLoadModel(conn, model_fd, device, LAROD_ACCESS_PRIVATE, "cv_classify", NULL, &error);
+larodModel* model = larodLoadModel(conn, model_fd, device, LAROD_ACCESS_PRIVATE,
+                                   "cv_classify", NULL, &error);
 ```
 
 `pick_device()` tries the devices in order. `load_model()` also retries for a while if the DLPU reports `LAROD_ERROR_POWER_NOT_AVAILABLE`: right after the camera starts, the accelerator may not be powered up yet.
@@ -122,7 +133,8 @@ larodModel* model = larodLoadModel(conn, model_fd, device, LAROD_ACCESS_PRIVATE,
 A **tensor** is a block of numbers with a shape. This model has one input, shaped `[1, 224, 224, 3]` (one picture, 224 rows, 224 columns, 3 colors), and one output, shaped `[1, 1001]` (one score per category, plus "background"). larod allocates them for you, and `map_tensor()` maps them into the app's memory, so the app can write the input and read the output directly:
 
 ```c
-larodTensor** inputs = larodAllocModelInputs(conn, model, LAROD_FD_PROP_MAP | LAROD_FD_PROP_READWRITE, &num_inputs, NULL, &error);
+larodTensor** inputs = larodAllocModelInputs(conn, model, LAROD_FD_PROP_MAP | LAROD_FD_PROP_READWRITE,
+                                             &num_inputs, NULL, &error);
 uint8_t* input_data  = map_tensor(inputs[0], PROT_READ | PROT_WRITE, &input_size);
 ```
 

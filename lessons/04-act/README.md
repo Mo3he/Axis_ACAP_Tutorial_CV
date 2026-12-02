@@ -38,6 +38,8 @@ The app reads them once a second, so changes take effect at once.
 
 ## Build, install and run
 
+From the previous lesson's folder, move to this one, then build and install the app, but don't start it yet:
+
 <!-- tabs:install -->
 ### cam.sh
 
@@ -45,8 +47,6 @@ The app reads them once a second, so changes take effect at once.
 cd ../04-act
 ./build.sh
 cam.sh install build/CV_4_Act_1_0_0_aarch64.eap
-cam.sh start cv_act
-cam.sh follow cv_act
 ```
 
 ### curl
@@ -56,20 +56,18 @@ cd ../04-act
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_4_Act_1_0_0_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
-curl --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_act"
-# cam.sh follow repeats this every 2 seconds and prints only new lines
-curl -s --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep cv_act
 ```
 <!-- /tabs -->
 
-Watch for something your camera can see. Our ARTPEC-8 test camera looks at a plant:
+Choose something your camera can see. Our ARTPEC-8 test camera looks at a plant; with the default, `person`, just walk into view later. Then start the app and watch its log:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
 cam.sh set cv_act ObjectType "potted plant"
+cam.sh start cv_act
+cam.sh follow cv_act
 ```
 
 ### curl
@@ -77,14 +75,22 @@ cam.sh set cv_act ObjectType "potted plant"
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?action=update" \
   --data-urlencode 'root.cv_act.ObjectType=potted plant'
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_act"
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep cv_act
 ```
 <!-- /tabs -->
+
+The settings exist as soon as the app is installed, so you can set them before its first start. Changes later take effect within a second, without a restart.
 
 ## What you should see
 
 ```text
 cv_act[517433]: Watching for potted plant (at least 1, 50% sure, held 3 s)
 cv_act[517433]: Using larod device axis-a8-dlpu-tflite
+cv_act[517433]: Loading model (the first load on a camera can take a minute)
 cv_act[517433]: Model loaded in 3211 ms
 cv_act[517433]: Model input 300x300 RGB
 cv_act[517433]: Frames: 300x300 NV12, row pitch 300
@@ -119,6 +125,8 @@ cv_act[517433]: 1 potted plant in view (best 89%): event ON
 With the default `person`, just walk in and out of view.
 
 ## Make a rule
+
+The overlay text action needs a text overlay that contains the `#D` code. If you didn't add one in Foundations lesson 3, go to **Video -> Overlays**, add a **Text** overlay, and type `#D` in it.
 
 1. On the camera's web page, go to **System -> Events** and open the **Rules** tab.
 2. Click **Add a rule** and name it `Object in view`.
@@ -216,4 +224,4 @@ Check the spelling of `ObjectType` against `labels.txt`: it must match exactly, 
 
 ## Next
 
-The model only knows COCO's 80 objects. In lesson 5 you train your own detector, for the things that matter to you, and run it on the camera.
+The model only knows COCO's 80 objects. In [lesson 5](../05-train/README.md) you train your own detector, for the things that matter to you, and run it on the camera.

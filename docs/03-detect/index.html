@@ -55,7 +55,7 @@
 <li>a <strong>box</strong>: where it is in the picture</li>
 </ul>
 <p>This lesson uses <strong>SSD MobileNet v2</strong>, trained on the <strong>COCO</strong> dataset: 80 kinds of everyday objects, including people, vehicles, animals and furniture.</p>
-<p><figure><img src="images/detections.webp?v=cc60fef6fb" alt="A camera snapshot with two detections drawn on it: a potted plant at 89% and a vase at 50%, each with its box." loading="lazy"><figcaption>What the app saw on the ARTPEC-8 test camera, drawn on a snapshot. The model only sees the middle square.</figcaption></figure></p>
+<figure><img src="images/detections.webp?v=cc60fef6fb" alt="A camera snapshot with two detections drawn on it: a potted plant at 89% and a vase at 50%, each with its box." loading="lazy"><figcaption>What the app saw on the ARTPEC-8 test camera, drawn on a snapshot. The model only sees the middle square.</figcaption></figure>
 <h3 id="four-lists-not-one"><a class="anchor" href="#four-lists-not-one" aria-hidden="true">#</a>Four lists, not one</h3>
 <p>Most detectors need a lot of post-processing to turn raw numbers into boxes. This model includes that step in its last layer, so it returns four ready-made lists:</p>
 <table>
@@ -90,7 +90,7 @@
 <p>Box coordinates are fractions of the model&#39;s picture: <code>left 0.25</code> means a quarter of the way across, whatever the resolution.</p>
 <h3 id="preprocessing-by-larod"><a class="anchor" href="#preprocessing-by-larod" aria-hidden="true">#</a>Preprocessing by larod</h3>
 <p>In lesson 2 the app converted YUV to RGB itself, pixel by pixel. larod can do that for you as a <strong>preprocessing model</strong>: instead of a neural network, you &quot;load&quot; a description of the conversion you want, and run it like any other model. It can convert formats, scale and crop, and on some cameras it uses dedicated hardware.</p>
-<p><figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="The NV12 frame is copied into the preprocessing input tensor. The preprocessing job writes RGB into a tensor that is also the detector's input tensor. The detector job writes four output tensors.">
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="The NV12 frame is copied into the preprocessing input tensor. The preprocessing job writes RGB into a tensor that is also the detector's input tensor. The detector job writes four output tensors.">
   
   <defs>
     <marker id="hj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
@@ -128,9 +128,10 @@
   <text class="s page-text" x="416" y="228" text-anchor="middle">writes</text>
   <text class="s page-text" x="611" y="228" text-anchor="middle">reads</text>
 </svg>
-</figure></p>
+</figure>
 <p>The trick is in the tensors: the preprocessing <strong>output</strong> tensor is the model&#39;s <strong>input</strong> tensor. The RGB picture is written once, straight where the model reads it.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
+<p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../03-detect
 ./build.sh
 cam.sh install build/CV_3_Detect_1_0_0_aarch64.eap

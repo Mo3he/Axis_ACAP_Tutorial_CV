@@ -194,7 +194,8 @@ int main(void) {
     unsigned model_h         = dims->dims[1];
     unsigned model_w         = dims->dims[2];
     size_t tensor_row_pitch  = pitches->pitches[2];
-    syslog(LOG_INFO, "Model input %ux%u RGB, %zu outputs", model_w, model_h, num_outputs);
+    syslog(LOG_INFO, "Model input %ux%u RGB, %zu output%s", model_w, model_h, num_outputs,
+           num_outputs == 1 ? "" : "s");
 
     size_t input_size = 0, output_size = 0;
     uint8_t* input_data  = map_tensor(inputs[0], PROT_READ | PROT_WRITE, &input_size);
@@ -303,7 +304,8 @@ int main(void) {
         GString* line = g_string_new(NULL);
         for (int i = 0; i < TOP_N; i++) {
             const char* name = best[i] < num_labels ? labels[best[i]] : "?";
-            g_string_append_printf(line, "%s%s %.0f%%", i ? ", " : "", name, best_score[i] * 100);
+            // Labels can contain commas ("studio couch, day bed"), so separate with |.
+            g_string_append_printf(line, "%s%s %.0f%%", i ? " | " : "", name, best_score[i] * 100);
         }
         syslog(LOG_INFO, "[%.1f ms] %s", inference_ms, line->str);
         g_string_free(line, TRUE);

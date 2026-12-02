@@ -23,9 +23,10 @@ need_chip() {
 	esac
 }
 
-# Each chip needs its own patched copy of YOLOv5.
+# Each chip needs its own patched copy of YOLOv5, made in /tmp so it works
+# whichever user the container runs as.
 yolo_for() {
-	local dir=/opt/yolov5-$1
+	local dir=/tmp/yolov5-$1
 	if [ ! -d "$dir" ]; then
 		cp -r /opt/yolov5 "$dir"
 		git -C "$dir" apply "/opt/yolov5_$1.patch"

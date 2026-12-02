@@ -14,24 +14,24 @@ Five small apps, each one step further than the last:
 
 ## Before you start
 
-Do the [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) first. This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings and events. You don't need to know anything about AI or computer vision: each lesson explains the ideas as they come up.
+Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 first (lesson 5, debugging, is recommended too). This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings and events. You don't need to know anything about AI or computer vision: each lesson explains the ideas as they come up.
 
 ## Which camera?
 
-The lessons run AI models on the camera's **DLPU** (deep learning processing unit), an accelerator built into the camera's chip. Check your camera's chip on its product page or datasheet.
+The lessons run AI models on the camera's **DLPU** (deep learning processing unit), an accelerator built into the camera's chip. `cam.sh info` shows your camera's chip, as `Soc`; so does its datasheet.
 
-| Chip | AI accelerator | How fast |
+| Chip | AI accelerator | Lesson 2's classifier, per frame |
 | --- | --- | --- |
-| ARTPEC-9 | DLPU | Fastest: the detector in lesson 3 takes about 12 ms per frame |
-| ARTPEC-8 | DLPU | Fast: about 10 ms for lesson 2's classifier, slower when other AI apps share the DLPU |
-| CV25 | Ambarella CVFlow | Its accelerator needs models in another format, so the apps fall back to the CPU |
-| ARTPEC-7 and older | None | The apps fall back to the CPU, which is much slower |
+| ARTPEC-9 | DLPU | About 3 ms |
+| ARTPEC-8 | DLPU | About 10 ms, slower when other AI apps share the DLPU |
+| CV25 | Ambarella CVFlow | Its accelerator needs models in another format, so the apps fall back to the much slower CPU |
+| ARTPEC-7 and older | None | The apps fall back to the much slower CPU |
 
 > [!NOTE]
 > Built-in analytics such as AXIS Object Analytics use the same DLPU. If your app is slower than the numbers in a lesson, that's a likely reason.
 
 ## The models
 
-The lessons use small, well-known models from the [Coral model zoo](https://coral.ai/models/), already converted for the camera: MobileNetV2 to classify and SSD MobileNet v2 to detect. They are trained on public datasets (ImageNet and COCO) and are released under the Apache 2.0 license. Each lesson's `Dockerfile` downloads its model and checks its SHA-256, so the build always uses the same file.
+The lessons use small, well-known models from the [Coral model zoo](https://coral.ai/models/), already converted for the camera: MobileNetV2 to classify and SSD MobileNet v2 to detect. They are trained on public datasets (ImageNet and COCO) and are released under the Apache 2.0 license. Each of lessons 2 to 4 downloads its model in its `Dockerfile` and checks its SHA-256, so the build always uses the same file.
 
-Lesson 5 trains [YOLOv5](https://github.com/ultralytics/yolov5) with Axis' patch for its accelerators, starting from Axis' COCO checkpoints. YOLOv5, the patch and models trained with them are licensed under the AGPL-3.0.
+Lesson 5 trains [YOLOv5](https://github.com/ultralytics/yolov5) with Axis's patch for its accelerators, starting from Axis's COCO checkpoints. YOLOv5, the patch and models trained with them are licensed under the AGPL-3.0.

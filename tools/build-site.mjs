@@ -114,6 +114,13 @@ function markdownRenderer(linkMap, imageDir = null) {
         const external = /^https?:/.test(target) && !target.startsWith(SITE);
         return `<a href="${esc(target)}"${title ? ` title="${esc(title)}"` : ""}${external ? ' target="_blank" rel="noopener"' : ""}>${text}</a>`;
       },
+      // A paragraph that is only an image becomes a bare <figure>: a figure
+      // inside <p> isn't valid HTML.
+      paragraph({ tokens }) {
+        const body = this.parser.parseInline(tokens);
+        const onlyImage = tokens.filter((t) => !(t.type === "text" && !t.text.trim())).every((t) => t.type === "image");
+        return onlyImage ? `${body}\n` : `<p>${body}</p>\n`;
+      },
       image({ href, title, text }) {
         // A diagram drawn as images/name.svg is embedded, so it follows the
         // light and dark theme. The .webp next to it is what GitHub shows.

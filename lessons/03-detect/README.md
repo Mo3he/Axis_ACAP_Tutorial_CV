@@ -50,6 +50,8 @@ The trick is in the tensors: the preprocessing **output** tensor is the model's 
 
 ## Build, install and run
 
+From the previous lesson's folder, move to this one, then build, install and start the app:
+
 <!-- tabs:install -->
 ### cam.sh
 

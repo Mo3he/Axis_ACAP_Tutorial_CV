@@ -50,43 +50,43 @@
 <li><strong>Train.</strong> Train a YOLOv5 detector on your own pictures, on your own computer, and run it on the camera.</li>
 </ol>
 <h2 id="before-you-start"><a class="anchor" href="#before-you-start" aria-hidden="true">#</a>Before you start</h2>
-<p>Do the <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">Foundations lessons</a> first. This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings and events. You don&#39;t need to know anything about AI or computer vision: each lesson explains the ideas as they come up.</p>
+<p>Do <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">Foundations lessons</a> 0 to 3 first (lesson 5, debugging, is recommended too). This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings and events. You don&#39;t need to know anything about AI or computer vision: each lesson explains the ideas as they come up.</p>
 <h2 id="which-camera"><a class="anchor" href="#which-camera" aria-hidden="true">#</a>Which camera?</h2>
-<p>The lessons run AI models on the camera&#39;s <strong>DLPU</strong> (deep learning processing unit), an accelerator built into the camera&#39;s chip. Check your camera&#39;s chip on its product page or datasheet.</p>
+<p>The lessons run AI models on the camera&#39;s <strong>DLPU</strong> (deep learning processing unit), an accelerator built into the camera&#39;s chip. <code>cam.sh info</code> shows your camera&#39;s chip, as <code>Soc</code>; so does its datasheet.</p>
 <table>
 <thead>
 <tr>
 <th>Chip</th>
 <th>AI accelerator</th>
-<th>How fast</th>
+<th>Lesson 2&#39;s classifier, per frame</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>ARTPEC-9</td>
 <td>DLPU</td>
-<td>Fastest: the detector in lesson 3 takes about 12 ms per frame</td>
+<td>About 3 ms</td>
 </tr>
 <tr>
 <td>ARTPEC-8</td>
 <td>DLPU</td>
-<td>Fast: about 10 ms for lesson 2&#39;s classifier, slower when other AI apps share the DLPU</td>
+<td>About 10 ms, slower when other AI apps share the DLPU</td>
 </tr>
 <tr>
 <td>CV25</td>
 <td>Ambarella CVFlow</td>
-<td>Its accelerator needs models in another format, so the apps fall back to the CPU</td>
+<td>Its accelerator needs models in another format, so the apps fall back to the much slower CPU</td>
 </tr>
 <tr>
 <td>ARTPEC-7 and older</td>
 <td>None</td>
-<td>The apps fall back to the CPU, which is much slower</td>
+<td>The apps fall back to the much slower CPU</td>
 </tr>
 </tbody></table>
 <div class="callout note"><strong>Note</strong><p>Built-in analytics such as AXIS Object Analytics use the same DLPU. If your app is slower than the numbers in a lesson, that&#39;s a likely reason.</p>
 </div>
 <h2 id="the-models"><a class="anchor" href="#the-models" aria-hidden="true">#</a>The models</h2>
-<p>The lessons use small, well-known models from the <a href="https://coral.ai/models/" target="_blank" rel="noopener">Coral model zoo</a>, already converted for the camera: MobileNetV2 to classify and SSD MobileNet v2 to detect. They are trained on public datasets (ImageNet and COCO) and are released under the Apache 2.0 license. Each lesson&#39;s <code>Dockerfile</code> downloads its model and checks its SHA-256, so the build always uses the same file.</p>
-<p>Lesson 5 trains <a href="https://github.com/ultralytics/yolov5" target="_blank" rel="noopener">YOLOv5</a> with Axis&#39; patch for its accelerators, starting from Axis&#39; COCO checkpoints. YOLOv5, the patch and models trained with them are licensed under the AGPL-3.0.</p>
+<p>The lessons use small, well-known models from the <a href="https://coral.ai/models/" target="_blank" rel="noopener">Coral model zoo</a>, already converted for the camera: MobileNetV2 to classify and SSD MobileNet v2 to detect. They are trained on public datasets (ImageNet and COCO) and are released under the Apache 2.0 license. Each of lessons 2 to 4 downloads its model in its <code>Dockerfile</code> and checks its SHA-256, so the build always uses the same file.</p>
+<p>Lesson 5 trains <a href="https://github.com/ultralytics/yolov5" target="_blank" rel="noopener">YOLOv5</a> with Axis&#39;s patch for its accelerators, starting from Axis&#39;s COCO checkpoints. YOLOv5, the patch and models trained with them are licensed under the AGPL-3.0.</p>
 
     </article>
     <section class="path" id="lessons">

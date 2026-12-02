@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Lesson 5: the own-pictures steps run from the right folder, old sample models are removed before your own are copied in, the Axis YOLOv5 patches are described correctly, and Windows memory settings are covered. On Linux with Docker, training files are owned by you, not root.
+- Lesson 2 logs labels separated by `|` and shows one continuous, real run; lessons 1 and 2 explain the `video` group and the DLPU resource in the manifest.
+- Lesson 4 sets the object to watch before the first start, so the log matches.
+
 ## 1.1.0
 
 - Lesson 5: train a YOLOv5 detector in a container (Docker or Podman, CPU only) with Axis' ARTPEC-8 and ARTPEC-9 patches, on a hard hat sample or your own labeled pictures, and run it with YOLOv5 output parsing (dequantize, filter, NMS).

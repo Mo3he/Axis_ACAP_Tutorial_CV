@@ -24,6 +24,9 @@ if [ -z "$RUNTIME" ]; then
 		RUNTIME=docker
 	elif command -v podman >/dev/null 2>&1; then
 		RUNTIME=podman
+	elif command -v docker >/dev/null 2>&1; then
+		echo "Error: Docker is installed but not running. Start Docker Desktop (or the Docker service), then try again." >&2
+		exit 1
 	else
 		echo "Error: neither Docker nor Podman is available (see lesson 0)" >&2
 		exit 1

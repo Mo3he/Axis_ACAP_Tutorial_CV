@@ -51,7 +51,7 @@
 <p>A <strong>model</strong> is a trained neural network saved in a file. It takes an input, here a picture, and produces an output, here a score for each of 1000 kinds of things. Running a model once is called <strong>inference</strong>.</p>
 <p>This lesson uses <strong>MobileNetV2</strong>, a small, well-known image classifier trained on the ImageNet photo collection. It knows 1000 categories, from &quot;goldfish&quot; and &quot;keyboard&quot; to &quot;studio couch&quot;. It answers one question about the whole picture: <em>what is this?</em></p>
 <p>Every on-camera AI app follows the same four steps:</p>
-<p><figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Video frames go from VDO through a YUV to RGB conversion into the model on the AI accelerator, which returns scores that the app turns into labels.">
+<figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="Video frames go from VDO through a YUV to RGB conversion into the model on the AI accelerator, which returns scores that the app turns into labels.">
   
   <defs>
     <marker id="hp2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-page" d="M0 0 10 5 0 10z"/></marker>
@@ -90,7 +90,7 @@
   <text class="s page-text" x="434" y="124" text-anchor="middle" style="font-size:11.5px">RGB</text>
   <text class="s page-text" x="669" y="124" text-anchor="middle" style="font-size:11.5px">scores</text>
 </svg>
-</figure></p>
+</figure>
 <ol>
 <li><strong>Load</strong> the model on the best AI device the camera has.</li>
 <li><strong>Get frames</strong> from VDO, at the size the model expects (224x224).</li>
@@ -122,7 +122,7 @@
 <p>The app tries them in that order and uses the first one the camera has. You saw this list in Foundations lesson 1.</p>
 <p>The model file is in <strong>TensorFlow Lite</strong> format (<code>.tflite</code>) and <strong>quantized</strong>: its numbers are stored as 8-bit integers instead of 32-bit floats. The DLPUs only run quantized models.</p>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>From lesson 1&#39;s folder:</p>
+<p>From the previous lesson&#39;s folder, move to this one, then build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ../02-classify
 ./build.sh
 cam.sh install build/CV_2_Classify_1_0_0_aarch64.eap
@@ -139,15 +139,15 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep cv_classify</code></pre></div>
 </div></div><p>The build downloads the model (about 4 MB) from Google&#39;s Coral test data and checks its SHA-256 checksum, so you always get exactly the file this lesson was tested with. <code>acap-build ... -a</code> then adds the model and its labels to the package.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_classify[3048687]: Using larod device a9-dlpu-tflite
-cv_classify[3048687]: Loading model (the first load on a camera can take a minute)
-cv_classify[3048687]: Model loaded in 17107 ms
-cv_classify[3048687]: Model input 224x224 RGB, 1 outputs
-cv_classify[3212188]: [2.8 ms] studio couch, day bed 27%, dining table, board 22%, four-poster 12%
-cv_classify[3212188]: [2.7 ms] studio couch, day bed 27%, dining table, board 20%, four-poster 10%</code></pre></div>
-<p>Each line shows how long inference took and the three most likely labels. Point the camera at something with a clear subject, like a keyboard, a cup or a car, and watch the answer change.</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_classify[3323041]: Using larod device a9-dlpu-tflite
+cv_classify[3323041]: Loading model (the first load on a camera can take a minute)
+cv_classify[3323041]: Model loaded in 661 ms
+cv_classify[3323041]: Model input 224x224 RGB, 1 output
+cv_classify[3323041]: [2.7 ms] jigsaw puzzle 72% | dining table, board 13% | quilt, comforter, comfort, puff 3%
+cv_classify[3323041]: [2.7 ms] jigsaw puzzle 58% | dining table, board 18% | quilt, comforter, comfort, puff 4%</code></pre></div>
+<p>Each line shows how long inference took and the three most likely labels, separated by <code>|</code>. One label can have several names, such as <code>dining table, board</code>. Here the camera looks at a room with a table and a sofa, and MobileNetV2 is not very sure what it sees: that&#39;s typical for a classifier on a whole room. Point the camera at something with a clear subject, like a keyboard, a cup or a car, and watch the answer change.</p>
 <ul>
-<li><p><strong>The first model load is slow.</strong> The camera converts the model for its DLPU the first time and keeps the result, so later starts take a few seconds.</p>
+<li><p><strong>The first model load is slow.</strong> The camera converts the model for its DLPU the first time, which took 17 seconds on the ARTPEC-9 test camera, and keeps the result. Later starts take under a second, as in the log above.</p>
 </li>
 <li><p><strong>How fast is it?</strong> These are the times from this lesson&#39;s two test cameras:</p>
 <table>
@@ -172,16 +172,22 @@ cv_classify[3212188]: [2.7 ms] studio couch, day bed 27%, dining table, board 20
 </div>
 <p>Don&#39;t expect perfect answers: MobileNetV2 only knows ImageNet&#39;s 1000 categories, it looks at the whole picture at once, and it never saw your camera&#39;s viewpoint during training. Lesson 3 finds <em>several</em> things and <em>where</em> they are; lesson 5 trains a model on your own pictures.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
-<p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/02-classify/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. The four steps are marked in the code.</p>
+<h3 id="0-asking-for-the-ai-accelerator"><a class="anchor" href="#0-asking-for-the-ai-accelerator" aria-hidden="true">#</a>0. Asking for the AI accelerator</h3>
+<p>The manifest has one new resource:</p>
+<div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>&quot;deepLearningProcessor&quot;: { &quot;enabled&quot;: true, &quot;required&quot;: false }</code></pre></div>
+<p><code>enabled</code> gives the app access to the DLPU, if the camera has one. With <code>required: false</code> the app still installs on cameras without one, where it falls back to the CPU; with <code>true</code>, installing it on such a camera fails, which is right for an app that&#39;s useless without the accelerator.</p>
+<p>Now open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/02-classify/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. The four steps are marked in the code.</p>
 <h3 id="1-load-the-model"><a class="anchor" href="#1-load-the-model" aria-hidden="true">#</a>1. Load the model</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>larodConnect(&amp;conn, &amp;error);
 const larodDevice* device = larodGetDevice(conn, &quot;a9-dlpu-tflite&quot;, 0, &amp;error);
 int model_fd              = open(&quot;model/model.tflite&quot;, O_RDONLY);
-larodModel* model = larodLoadModel(conn, model_fd, device, LAROD_ACCESS_PRIVATE, &quot;cv_classify&quot;, NULL, &amp;error);</code></pre></div>
+larodModel* model = larodLoadModel(conn, model_fd, device, LAROD_ACCESS_PRIVATE,
+                                   &quot;cv_classify&quot;, NULL, &amp;error);</code></pre></div>
 <p><code>pick_device()</code> tries the devices in order. <code>load_model()</code> also retries for a while if the DLPU reports <code>LAROD_ERROR_POWER_NOT_AVAILABLE</code>: right after the camera starts, the accelerator may not be powered up yet.</p>
 <h3 id="2-tensors-the-models-inputs-and-outputs"><a class="anchor" href="#2-tensors-the-models-inputs-and-outputs" aria-hidden="true">#</a>2. Tensors: the model&#39;s inputs and outputs</h3>
 <p>A <strong>tensor</strong> is a block of numbers with a shape. This model has one input, shaped <code>[1, 224, 224, 3]</code> (one picture, 224 rows, 224 columns, 3 colors), and one output, shaped <code>[1, 1001]</code> (one score per category, plus &quot;background&quot;). larod allocates them for you, and <code>map_tensor()</code> maps them into the app&#39;s memory, so the app can write the input and read the output directly:</p>
-<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>larodTensor** inputs = larodAllocModelInputs(conn, model, LAROD_FD_PROP_MAP | LAROD_FD_PROP_READWRITE, &amp;num_inputs, NULL, &amp;error);
+<div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>larodTensor** inputs = larodAllocModelInputs(conn, model, LAROD_FD_PROP_MAP | LAROD_FD_PROP_READWRITE,
+                                             &amp;num_inputs, NULL, &amp;error);
 uint8_t* input_data  = map_tensor(inputs[0], PROT_READ | PROT_WRITE, &amp;input_size);</code></pre></div>
 <p>The app reads the input&#39;s shape from the model instead of assuming 224x224, so the same code works with other image models.</p>
 <h3 id="3-frames-in-rgb-out"><a class="anchor" href="#3-frames-in-rgb-out" aria-hidden="true">#</a>3. Frames in, RGB out</h3>

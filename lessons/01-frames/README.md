@@ -2,7 +2,7 @@
 title: Read video frames
 summary: Get raw video frames from the camera with the VDO API, look at the pixels, and measure brightness and motion. Every vision app starts here.
 time: 30 minutes
-needs: ACAP Foundations
+needs: Foundations lessons 0 to 3
 code: yes
 ---
 
@@ -30,12 +30,23 @@ It's simple, but it's real image processing, running on the camera. Lesson 2 rep
 
 ## Build, install and run
 
-If you haven't done the [ACAP Foundations](https://axis.mohome.net/Axis_ACAP_Tutorials/) yet, do lessons 0 and 1 there first: they set up Docker or Podman, `camera.env` and `cam.sh`. Then get this track's code and build the lesson:
+This track builds on the [ACAP Foundations](https://axis.mohome.net/Axis_ACAP_Tutorials/): do lessons 0 to 3 there first (lesson 5, debugging, is recommended too). They set up Docker or Podman, `camera.env` and `cam.sh`, and teach settings and events.
+
+Open a terminal and load your camera settings, so `cam.sh` works:
+
+```sh
+source ~/acap/Axis_ACAP_Tutorials/camera.env
+```
+
+Every `cam.sh` command prints the `curl` request it sends to the camera's VAPIX API; [Foundations lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/) lists them all.
+
+Then get this track's code next to the Foundations, in `~/acap`, and build the lesson:
 
 <!-- tabs:install -->
 ### cam.sh
 
 ```sh
+cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_CV.git
 cd Axis_ACAP_Tutorial_CV/lessons/01-frames
 ./build.sh
@@ -47,6 +58,7 @@ cam.sh follow cv_frames
 ### curl
 
 ```sh
+cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_CV.git
 cd Axis_ACAP_Tutorial_CV/lessons/01-frames
 ./build.sh
@@ -60,7 +72,6 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-`cam.sh` comes from the Foundations repository. If your new terminal doesn't find it, run `source camera.env` in the `Axis_ACAP_Tutorials` folder first. Each `cam.sh` command prints the `curl` request it sends to the camera's VAPIX API; [Foundations lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/) lists them all.
 
 ## What you should see
 
@@ -76,7 +87,19 @@ Wave your hand in front of the camera, or cover the lens, and watch both numbers
 
 ## How the code works
 
-Open [`app/main.c`](app/main.c).
+### 0. Permission to read video
+
+Apps run as their own, unprivileged user, which can't read video until the manifest says so. [`app/manifest.json`](app/manifest.json) adds that user to the camera's `video` group:
+
+```json
+"resources": {
+  "linux": { "user": { "groups": ["video"] } }
+}
+```
+
+Every app in this track that reads frames has these lines.
+
+Now open [`app/main.c`](app/main.c).
 
 ### 1. Describe the stream you want
 
@@ -150,7 +173,7 @@ When someone changes, for example, the image rotation, the camera restarts its v
 
 ## Try it yourself
 
-1. **Faster.** Change `FPS` to `30` and measure every frame instead of once a second. Does the camera keep up? Watch the CPU load under **System -> Logs**.
+1. **Faster.** Change `FPS` to `30` and measure every frame instead of once a second. Does the camera keep up? Compare the timestamps of the log lines, and watch the CPU load with the panel from [Overlays lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/02-values/).
 2. **Smaller.** Ask for 320x180 instead. Do brightness and motion change? Why is smaller often fine for analytics?
 3. **Use color.** Read the UV plane too and log the average color. NV12 stores it after the Y plane, at `y + pitch * height`.
 4. **A light meter.** Turn brightness into a stateful event "Dark" with the code from Foundations lesson 3, so the camera can switch on a light. (You'll need lesson 4's trick to send events from a frame loop.)

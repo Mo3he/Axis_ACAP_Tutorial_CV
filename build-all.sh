@@ -9,7 +9,7 @@
 # RUNTIME, VENDOR and VENDOR_ID are passed on to each lesson's build.sh.
 # Release packages are built with the maintainer's vendor details:
 #
-#   VENDOR=moshe@mohome.net VENDOR_ID=70ee172dd9 ./build-all.sh
+#   VENDOR='<maintainer vendor>' VENDOR_ID=<maintainer vendorId> ./build-all.sh
 
 set -eu
 
