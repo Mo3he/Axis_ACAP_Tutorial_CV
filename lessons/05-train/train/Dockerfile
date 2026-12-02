@@ -22,7 +22,8 @@ RUN git clone --quiet https://github.com/ultralytics/yolov5 && \
 # the newest the patched YOLOv5 exports with, and it needs NumPy 1.x.
 RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
         torch==2.1.2 torchvision==0.16.2 && \
-    pip freeze | grep -E '^(torch|torchvision)==' >/tmp/constraints.txt && \
+    pip freeze >/tmp/installed.txt && \
+    grep -E '^(torch|torchvision)==' /tmp/installed.txt >/tmp/constraints.txt && \
     pip install --no-cache-dir -c /tmp/constraints.txt \
         numpy==1.24.3 "tensorflow-cpu==2.13.1; platform_machine == 'x86_64'" \
         "tensorflow==2.13.1; platform_machine == 'aarch64'" opencv-python-headless==4.8.1.78 \

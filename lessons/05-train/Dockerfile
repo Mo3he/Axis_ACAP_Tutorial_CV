@@ -21,4 +21,5 @@ RUN if [ -n "$VENDOR" ]; then \
 # -a adds extra files to the package: every file in app/model/, which holds
 # the trained models (one per chip), their output scales and the labels.
 RUN . /opt/axis/acapsdk/environment-setup* && \
-    acap-build . $(for f in model/*; do printf -- '-a %s ' "$f"; done)
+    set -- && for f in model/*; do set -- "$@" -a "$f"; done && \
+    acap-build . "$@"
