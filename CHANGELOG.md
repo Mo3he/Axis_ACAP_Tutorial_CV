@@ -2,7 +2,7 @@
 
 ## Documentation updates, December 2026
 
-- Tested on AXIS OS 13.0 with an Ambarella CV75 camera, where the apps run on the CPU: every lesson passes.
+- Tested on AXIS OS 13.0 with an Ambarella CV75 camera: every lesson passes. The CV75 has no AI accelerator device the lessons can use, so on that chip they run on the CPU, whatever the AXIS OS version.
 - Lesson 3 shows the `Model input` log line; lesson 4 waits for `event OFF` before setting the confidence back; lesson 5 exports with the same `IMG_SIZE` it trained with, and asks you to place objects near the middle of your pictures.
 - Every lesson's `cd` works from a new terminal; `cam.sh install` explains more error codes.
 
