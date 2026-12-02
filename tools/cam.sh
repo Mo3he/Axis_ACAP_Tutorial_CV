@@ -11,6 +11,9 @@
 #   cam.sh start tut_hello
 #   cam.sh logs tut_hello
 #   cam.sh set tut_hello Threshold 60
+#
+# Before each request it prints the curl command it runs (password hidden),
+# so you can see the VAPIX API behind every command. CAM_QUIET=1 hides them.
 
 set -eu
 
@@ -20,17 +23,34 @@ set -eu
 SCHEME=${CAM_SCHEME:-http}
 BASE="$SCHEME://$CAM"
 
+# Prints a command the way you'd type it, quoting arguments that need it.
+show() {
+	printf '$'
+	for arg in "$@"; do
+		case "$arg" in
+		*[!A-Za-z0-9_./:=@%+,-]*) printf " '%s'" "$(printf '%s' "$arg" | sed "s/'/'\\\\''/g")" ;;
+		*) printf ' %s' "$arg" ;;
+		esac
+	done
+	printf '\n'
+}
+
 api() {
 	# --anyauth picks Digest or Basic, whichever the camera offers.
-	# CAM_INSECURE=1 accepts a self-signed HTTPS certificate (development only).
+	# -k (CAM_INSECURE=1) accepts a self-signed HTTPS certificate (development only).
 	if [ "${CAM_INSECURE:-0}" = 1 ]; then
-		set -- --insecure "$@"
+		set -- -k "$@"
 	fi
-	curl --silent --show-error --fail --anyauth -u "$CAM_USER:$CAM_PASS" "$@"
+	# Show the real request, so you can learn the API and run it yourself.
+	# The password is hidden. CAM_QUIET=1 turns this off.
+	if [ "${CAM_QUIET:-0}" != 1 ]; then
+		show curl -sS --fail --anyauth -u "$CAM_USER:****" "$@" >&2
+	fi
+	curl -sS --fail --anyauth -u "$CAM_USER:$CAM_PASS" "$@"
 }
 
 usage() {
-	sed -n '3,13p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '3,16p' "$0" | sed 's/^# \{0,1\}//'
 	cat <<'EOF'
 
 Commands:
@@ -125,6 +145,7 @@ follow)
 	seen=''
 	while true; do
 		current=$(logs "$1")
+		CAM_QUIET=1 # the request is the same every time: show it once
 		if [ -n "$seen" ]; then
 			printf '%s\n' "$current" | grep -vxF -- "$seen" || true
 		else

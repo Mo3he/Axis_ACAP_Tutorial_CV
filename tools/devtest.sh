@@ -11,6 +11,7 @@
 # but not device-tested (static_only).
 
 set -uo pipefail
+export CAM_QUIET=1 # cam.sh: no request echo in test output
 
 [ $# -ge 2 ] || {
 	sed -n '3,12p' "$0" | sed 's/^# \{0,1\}//'
