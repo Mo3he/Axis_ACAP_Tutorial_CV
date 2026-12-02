@@ -72,7 +72,6 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-
 ## What you should see
 
 ```text
