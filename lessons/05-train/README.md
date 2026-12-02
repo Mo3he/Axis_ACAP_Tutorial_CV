@@ -444,4 +444,4 @@ YOLOv5 and the Axis patch are licensed under the **AGPL-3.0**, and Ultralytics, 
 
 ## Next
 
-You've gone from reading frames to running a model you trained yourself. From here, the [Overlays track](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/) draws your detections on the video, and the IoT track, coming soon, will send them to other systems.
+You've gone from reading frames to running a model you trained yourself. From here, the [Overlays track](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/) draws your detections on the video, and the [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) sends them to other systems, such as MQTT and Home Assistant.
