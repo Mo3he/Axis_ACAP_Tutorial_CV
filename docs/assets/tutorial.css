@@ -166,9 +166,16 @@ main.lesson {
 .prose h3:hover .anchor {
   opacity: 1;
 }
+/* The hover "#" sits in the left margin, so headings line up with the text. */
+.prose h3,
+.prose h4 {
+  position: relative;
+}
 .prose h3 .anchor,
 .prose h4 .anchor {
-  margin-right: 0.4rem;
+  position: absolute;
+  right: 100%;
+  padding-right: 0.4rem;
 }
 .prose p,
 .prose ul,
