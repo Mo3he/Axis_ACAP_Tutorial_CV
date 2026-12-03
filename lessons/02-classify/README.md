@@ -54,7 +54,7 @@ If you opened a new terminal, load `camera.env` first. Then move to this lesson'
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/02-classify
 ./build.sh
-cam.sh install build/CV_2_Classify_1_0_1_aarch64.eap
+cam.sh install build/CV_2_Classify_1_0_2_aarch64.eap
 cam.sh start cv_classify
 cam.sh follow cv_classify
 ```
@@ -64,7 +64,7 @@ cam.sh follow cv_classify
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/02-classify
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_2_Classify_1_0_1_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_2_Classify_1_0_2_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_classify"
@@ -142,7 +142,7 @@ The app reads the input's shape from the model instead of assuming 224x224, so t
 
 ### 3. Frames in, RGB out
 
-The app asks VDO for frames at exactly the model's input size, so the camera does the scaling. It asks for NV12, the format from lesson 1, because some cameras, including ARTPEC-8, can't deliver RGB at all.
+The app asks VDO for frames at the model's input size, so the camera does the scaling. Some cameras only give the sizes in their own list and pick the nearest one: our AXIS OS 11.11 camera gave 1440x1080. The app then logs `VDO gave 1440x1080 frames; scaling them to 224x224`, and the conversion below scales the picture as it goes. It asks for NV12, the format from lesson 1, because some cameras, including ARTPEC-8, can't deliver RGB at all.
 
 The model wants RGB, so `nv12_to_rgb()` converts each pixel with the standard formulas and writes it straight into the input tensor:
 
@@ -152,7 +152,7 @@ int g = (298 * c - 100 * d - 208 * e + 128) >> 8;
 int b = (298 * c + 516 * d + 128) >> 8;
 ```
 
-`c` is the pixel's brightness (Y) and `d` and `e` are its color (U and V). The model's input rows may also be padded, so the app writes each row at the tensor's own row pitch.
+`c` is the pixel's brightness (Y) and `d` and `e` are its color (U and V). The model's input rows may also be padded, so the app writes each row at the tensor's own row pitch. When the frame is bigger than the model's input, each output pixel takes the nearest pixel of the frame, which scales it down: simple and fast, if a little rough.
 
 > [!TIP]
 > Converting on the main processor is fine for a small 224x224 picture. Lesson 3 shows larod's built-in **preprocessing**, which converts and scales faster, and is what you'll use for bigger images.

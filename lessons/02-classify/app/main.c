@@ -3,7 +3,7 @@
 // The four steps of every on-camera vision app:
 //
 //   1. Load a model with larod on the best AI device the camera has.
-//   2. Ask VDO for frames at the model's input size (224x224).
+//   2. Ask VDO for frames at the model's input size (224x224), or close to it.
 //   3. Convert each frame into the model's input tensor and run inference.
 //   4. Read the output tensor and turn numbers into labels.
 //
@@ -113,17 +113,21 @@ static void* map_tensor(larodTensor* tensor, int prot, size_t* size) {
 // brightness, then a half-size plane of U and V pairs with the color, shared
 // by each 2x2 block of pixels. The model wants RGB, three bytes per pixel.
 // These are the standard BT.601 formulas, in whole numbers.
-static void nv12_to_rgb(const uint8_t* nv12, unsigned width, unsigned height, unsigned pitch,
-                        uint8_t* rgb, size_t rgb_pitch) {
-    const uint8_t* uv_plane = nv12 + (size_t)pitch * height;
+// If the frame is bigger than the model input, each output pixel takes the
+// nearest frame pixel, which scales the picture down at the same time.
+static void nv12_to_rgb(const uint8_t* nv12, unsigned frame_w, unsigned frame_h, unsigned pitch,
+                        uint8_t* rgb, unsigned width, unsigned height, size_t rgb_pitch) {
+    const uint8_t* uv_plane = nv12 + (size_t)pitch * frame_h;
     for (unsigned y = 0; y < height; y++) {
-        const uint8_t* y_row  = nv12 + (size_t)y * pitch;
-        const uint8_t* uv_row = uv_plane + (size_t)(y / 2) * pitch;
+        unsigned fy           = y * frame_h / height;
+        const uint8_t* y_row  = nv12 + (size_t)fy * pitch;
+        const uint8_t* uv_row = uv_plane + (size_t)(fy / 2) * pitch;
         uint8_t* out          = rgb + y * rgb_pitch;
         for (unsigned x = 0; x < width; x++) {
-            int c = y_row[x] - 16;
-            int d = uv_row[x & ~1u] - 128;
-            int e = uv_row[x | 1u] - 128;
+            unsigned fx = x * frame_w / width;
+            int c       = y_row[fx] - 16;
+            int d       = uv_row[fx & ~1u] - 128;
+            int e       = uv_row[fx | 1u] - 128;
             int r = (298 * c + 409 * e + 128) >> 8;
             int g = (298 * c - 100 * d - 208 * e + 128) >> 8;
             int b = (298 * c + 516 * d + 128) >> 8;
@@ -208,8 +212,10 @@ int main(void) {
         fail("Could not create the inference job", error);
     }
 
-    // 2. Ask VDO for frames at exactly the model's input size. The camera's
-    //    image pipeline does the scaling for free. NV12 is the format every
+    // 2. Ask VDO for frames at the model's input size. The camera's image
+    //    pipeline does the scaling for free. Some cameras, such as those with
+    //    AXIS OS 11, only give the sizes in their own list and pick the
+    //    nearest one; the conversion below then scales it to the model's size. NV12 is the format every
     //    Axis camera can deliver; some can't deliver RGB at all.
     g_autoptr(GError) gerror   = NULL;
     g_autoptr(VdoMap) settings = vdo_map_new();
@@ -226,11 +232,17 @@ int main(void) {
         return EXIT_FAILURE;
     }
     g_autoptr(VdoMap) info = vdo_stream_get_info(stream, &gerror);
-    unsigned frame_pitch   = vdo_map_get_uint32(info, "pitch", model_w);
-    if (vdo_map_get_uint32(info, "width", 0) != model_w ||
-        vdo_map_get_uint32(info, "height", 0) != model_h) {
-        syslog(LOG_ERR, "VDO did not give the requested %ux%u frames", model_w, model_h);
+    unsigned frame_w       = vdo_map_get_uint32(info, "width", 0);
+    unsigned frame_h       = vdo_map_get_uint32(info, "height", 0);
+    unsigned frame_pitch   = vdo_map_get_uint32(info, "pitch", frame_w);
+    if (frame_w < model_w || frame_h < model_h) {
+        syslog(LOG_ERR, "VDO gave %ux%u frames, smaller than the model's %ux%u", frame_w, frame_h,
+               model_w, model_h);
         return EXIT_FAILURE;
+    }
+    if (frame_w != model_w || frame_h != model_h) {
+        syslog(LOG_INFO, "VDO gave %ux%u frames; scaling them to %ux%u", frame_w, frame_h, model_w,
+               model_h);
     }
     if (!vdo_stream_start(stream, &gerror)) {
         syslog(LOG_ERR, "Could not start the stream: %s", gerror->message);
@@ -258,8 +270,8 @@ int main(void) {
         }
 
         // 3. Convert the frame straight into the model's input tensor.
-        nv12_to_rgb(vdo_buffer_get_data(buffer), model_w, model_h, frame_pitch, input_data,
-                    tensor_row_pitch);
+        nv12_to_rgb(vdo_buffer_get_data(buffer), frame_w, frame_h, frame_pitch, input_data, model_w,
+                    model_h, tensor_row_pitch);
         if (!vdo_stream_buffer_unref(stream, &buffer, &gerror)) {
             g_clear_error(&gerror);
         }

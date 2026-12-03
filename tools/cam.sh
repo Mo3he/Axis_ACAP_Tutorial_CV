@@ -56,7 +56,7 @@ usage() {
 Commands:
   info                      camera model, AXIS OS version, chip and architecture
   devmode-info              serial number and OAK for requesting Developer Mode (AXIS OS 13)
-  allow-unsigned            allow unsigned apps on AXIS OS 12 (AXIS OS 13: use Developer Mode)
+  allow-unsigned            allow unsigned apps on AXIS OS 11 and 12 (13: use Developer Mode)
   list                      installed apps and whether they run
   install <file.eap>        upload and install a package
   start|stop|restart <app>  control an app (use the appName, e.g. cv_classify)

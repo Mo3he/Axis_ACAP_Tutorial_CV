@@ -125,12 +125,12 @@
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/02-classify
 ./build.sh
-cam.sh install build/CV_2_Classify_1_0_1_aarch64.eap
+cam.sh install build/CV_2_Classify_1_0_2_aarch64.eap
 cam.sh start cv_classify
 cam.sh follow cv_classify</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/02-classify
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_2_Classify_1_0_1_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_2_Classify_1_0_2_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_classify&quot;
@@ -191,12 +191,12 @@ larodModel* model = larodLoadModel(conn, model_fd, device, LAROD_ACCESS_PRIVATE,
 uint8_t* input_data  = map_tensor(inputs[0], PROT_READ | PROT_WRITE, &amp;input_size);</code></pre></div>
 <p>The app reads the input&#39;s shape from the model instead of assuming 224x224, so the same code works with other image models.</p>
 <h3 id="3-frames-in-rgb-out"><a class="anchor" href="#3-frames-in-rgb-out" aria-hidden="true">#</a>3. Frames in, RGB out</h3>
-<p>The app asks VDO for frames at exactly the model&#39;s input size, so the camera does the scaling. It asks for NV12, the format from lesson 1, because some cameras, including ARTPEC-8, can&#39;t deliver RGB at all.</p>
+<p>The app asks VDO for frames at the model&#39;s input size, so the camera does the scaling. Some cameras only give the sizes in their own list and pick the nearest one: our AXIS OS 11.11 camera gave 1440x1080. The app then logs <code>VDO gave 1440x1080 frames; scaling them to 224x224</code>, and the conversion below scales the picture as it goes. It asks for NV12, the format from lesson 1, because some cameras, including ARTPEC-8, can&#39;t deliver RGB at all.</p>
 <p>The model wants RGB, so <code>nv12_to_rgb()</code> converts each pixel with the standard formulas and writes it straight into the input tensor:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>int r = (298 * c + 409 * e + 128) &gt;&gt; 8;
 int g = (298 * c - 100 * d - 208 * e + 128) &gt;&gt; 8;
 int b = (298 * c + 516 * d + 128) &gt;&gt; 8;</code></pre></div>
-<p><code>c</code> is the pixel&#39;s brightness (Y) and <code>d</code> and <code>e</code> are its color (U and V). The model&#39;s input rows may also be padded, so the app writes each row at the tensor&#39;s own row pitch.</p>
+<p><code>c</code> is the pixel&#39;s brightness (Y) and <code>d</code> and <code>e</code> are its color (U and V). The model&#39;s input rows may also be padded, so the app writes each row at the tensor&#39;s own row pitch. When the frame is bigger than the model&#39;s input, each output pixel takes the nearest pixel of the frame, which scales it down: simple and fast, if a little rough.</p>
 <div class="callout tip"><strong>Tip</strong><p>Converting on the main processor is fine for a small 224x224 picture. Lesson 3 shows larod&#39;s built-in <strong>preprocessing</strong>, which converts and scales faster, and is what you&#39;ll use for bigger images.</p>
 </div>
 <h3 id="4-run-inference-and-read-the-scores"><a class="anchor" href="#4-run-inference-and-read-the-scores" aria-hidden="true">#</a>4. Run inference and read the scores</h3>
