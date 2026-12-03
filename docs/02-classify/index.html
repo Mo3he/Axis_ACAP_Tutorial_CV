@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Computer Vision</a>
-      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li class="current"><a href="../02-classify/" aria-current="page"><span class="num">2</span>Classify what the camera sees</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
+      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li class="current"><a href="../02-classify/" aria-current="page"><span class="num">2</span>Classify what the camera sees</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -209,6 +209,22 @@ int b = (298 * c + 516 * d + 128) &gt;&gt; 8;</code></pre></div>
 <li><strong>Run it on the CPU.</strong> Move <code>&quot;cpu-tflite&quot;</code> to the top of <code>PREFERRED_DEVICES</code>. How much slower is it? That&#39;s the DLPU&#39;s advantage.</li>
 <li><strong>Watch for one thing.</strong> Log a warning only when &quot;dog&quot; (or another category you can show the camera) is in the top 3.</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-classify/app/main.c, how do the model&#39;s uint8 output values become percentages, and where do the labels come from?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-classify, log only the labels in the top results whose score is above 50%, and log &quot;not sure&quot; when none is. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The 50% is compared with the score after it&#39;s divided by 255, not with the raw byte.</li>
+<li>The log still shows each label&#39;s percentage. In our test the assistant dropped the percentages, a change nobody asked for. Ask it to put them back, or undo that part.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The app only ever logs &quot;not sure&quot;, even with a cup right in front of the camera:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s filter worked. Our camera looks at a living room, where the classifier is rarely above 50% sure, so it logged <code>not&nbsp;sure</code> most of the time: that&#39;s the model, not a bug.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>Could not load the model</code></summary><p>Check that the build added the model (<code>-a&nbsp;model/model.tflite</code> in the <code>Dockerfile</code>), and that the model is quantized: the DLPUs only run 8-bit models. A float model fails to load on <code>a9-dlpu-tflite</code> and <code>axis-a8-dlpu-tflite</code>; it only runs on <code>cpu-tflite</code>.</p>

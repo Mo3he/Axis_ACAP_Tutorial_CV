@@ -394,6 +394,37 @@ Going from best to worst, a box is dropped when it overlaps one already kept, of
 3. **Smaller pictures.** Train and export with `IMG_SIZE=320`: `IMG_SIZE=320 ./train.sh train artpec9`, then `IMG_SIZE=320 ./train.sh export artpec9`. Export needs it too, or it uses the default, 416. How much faster is the app, and how much lower is mAP?
 4. **More epochs.** Train for 60 epochs. Does mAP keep rising, or level off?
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+How does lessons/05-train/app/main.c decode the YOLOv5 output? What does each row of the output contain?
+```
+
+**Change it.** This is exercise 1 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/05-train, send a stateful event called NoHardhat while a no-hardhat is in view, the way lessons/04-act sends its event. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- `axevent` is added to `PKGS` in the `Makefile`, and the frame loop calls `g_main_context_iteration()`, as in lesson 4. Without it, the event is never declared.
+- The event has a hold time, like lesson 4's `HoldSeconds`. In our test the assistant left it out, so a single missed detection switched the event off and the next one on again, and rules would flicker. Ask for a hold time.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+The NoHardhat event doesn't appear in the rule editor. Here is the log since the app started:
+<paste the log lines>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot's app ran on the camera and the NoHardhat event appeared in the camera's event list, apart from the missing hold time above.
+
 ## If something goes wrong
 
 <details>

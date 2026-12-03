@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Computer Vision</a>
-      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li class="current"><a href="../04-act/" aria-current="page"><span class="num">4</span>Act on what it sees</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#settings">Settings</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#make-a-rule">Make a rule</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
+      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li class="current"><a href="../04-act/" aria-current="page"><span class="num">4</span>Act on what it sees</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#settings">Settings</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#make-a-rule">Make a rule</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -209,6 +209,22 @@ ax_event_handler_declare(events, set, FALSE, &amp;id, NULL, NULL, &amp;error);</
 <li><strong>Several objects.</strong> Let <code>ObjectType</code> take a list such as <code>cat,dog</code>, and count both.</li>
 <li><strong>How long was it there?</strong> When the event switches off, log how long it was on.</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/04-act/app/main.c, how does HoldSeconds stop the event from flickering on and off when the object is hidden for a moment?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 4 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/04-act, when the event switches off, log how long it was on, in seconds. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The time includes <code>HoldSeconds</code>, because the event stays on that long after the object leaves. Decide whether that&#39;s what you want to log.</li>
+<li>If the app stops while the event is on, the time is logged then too.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The logged time is always 0 seconds:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s change was small and correct. With <code>ObjectType</code> set to <code>couch</code> and then to <code>giraffe</code>, it logged <code>No giraffe for 3 s: event OFF after 43.5 s</code>.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary>The event isn't in the rule editor</summary><p>Make sure the app is running and has logged <code>Model&nbsp;loaded</code>: the declaration disappears when the app stops. Reload the rule editor page. If you changed the frame loop, check that <code>g_main_context_iteration</code> is still called.</p>

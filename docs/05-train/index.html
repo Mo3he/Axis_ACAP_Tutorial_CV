@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Computer Vision</a>
-      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li class="current"><a href="../05-train/" aria-current="page"><span class="num">5</span>Train your own detector</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#the-files">The files</a></li><li><a href="#1-try-the-trained-sample">1. Try the trained sample</a></li><li><a href="#2-train-it-yourself">2. Train it yourself</a></li><li><a href="#3-use-your-own-pictures">3. Use your own pictures</a></li><li><a href="#what-train-sh-does-and-how-to-do-it-without-it">What train.sh does, and how to do it without it</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#licenses">Licenses</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li class="current"><a href="../05-train/" aria-current="page"><span class="num">5</span>Train your own detector</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#the-files">The files</a></li><li><a href="#1-try-the-trained-sample">1. Try the trained sample</a></li><li><a href="#2-train-it-yourself">2. Train it yourself</a></li><li><a href="#3-use-your-own-pictures">3. Use your own pictures</a></li><li><a href="#what-train-sh-does-and-how-to-do-it-without-it">What train.sh does, and how to do it without it</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#licenses">Licenses</a></li><li><a href="#next">Next</a></li></ol></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -371,6 +371,22 @@ duplicate = found[k].cls == found[i].cls &amp;&amp; iou(&amp;found[k], &amp;foun
 <li><strong>Smaller pictures.</strong> Train and export with <code>IMG_SIZE=320</code>: <code>IMG_SIZE=320 ./train.sh train artpec9</code>, then <code>IMG_SIZE=320 ./train.sh export artpec9</code>. Export needs it too, or it uses the default, 416. How much faster is the app, and how much lower is mAP?</li>
 <li><strong>More epochs.</strong> Train for 60 epochs. Does mAP keep rising, or level off?</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>How does lessons/05-train/app/main.c decode the YOLOv5 output? What does each row of the output contain?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/05-train, send a stateful event called NoHardhat while a no-hardhat is in view, the way lessons/04-act sends its event. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li><code>axevent</code> is added to <code>PKGS</code> in the <code>Makefile</code>, and the frame loop calls <code>g_main_context_iteration()</code>, as in lesson 4. Without it, the event is never declared.</li>
+<li>The event has a hold time, like lesson 4&#39;s <code>HoldSeconds</code>. In our test the assistant left it out, so a single missed detection switched the event off and the next one on again, and rules would flicker. Ask for a hold time.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The NoHardhat event doesn&#39;t appear in the rule editor. Here is the log since the app started:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s app ran on the camera and the NoHardhat event appeared in the camera&#39;s event list, apart from the missing hold time above.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary>Training stops with <code>No space left on device</code> or <code>Bus error</code></summary><p>The training&#39;s helper processes ran out of shared memory. <code>train.sh</code> gives the container 2 GB (<code>--shm-size=2g</code>); if you run the container yourself, add that option.</p>

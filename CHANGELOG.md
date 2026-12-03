@@ -1,5 +1,10 @@
 # Changelog
 
+## AI assistants, December 2026
+
+- Every lesson ends with a new *Build it with AI* section: prompts to understand the app, change it (one of the *Try it yourself* exercises) and debug it, and what to check. Each *change* prompt was run with GitHub Copilot, built, and tested on a camera; the sections say what we saw, including the assistant's mistakes.
+- New `AGENTS.md` tells AI assistants how the lessons build and run, where the real APIs are, and to keep changes small. `tools/sdk-headers.sh` copies the SDK's header files into `.sdk/` for code completion, and `.vscode/` has tasks to build, install, start and read the log. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) explains them.
+
 ## Documentation updates, final review, December 2026
 
 - Lesson 5 explains the log line you get when the package only has a model for the other chip; the chip table includes Ambarella CV75.

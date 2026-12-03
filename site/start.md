@@ -14,7 +14,7 @@ Five small apps, each one step further than the last:
 
 ## Before you start
 
-Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 first (lesson 5, debugging, is recommended too). This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings and events. You don't need to know anything about AI or computer vision: each lesson explains the ideas as they come up.
+Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings and events. You don't need to know anything about AI or computer vision: each lesson explains the ideas as they come up.
 
 ## Which camera?
 

@@ -172,6 +172,37 @@ A **job request** ties the model to its input and output tensors. You create it 
 3. **Run it on the CPU.** Move `"cpu-tflite"` to the top of `PREFERRED_DEVICES`. How much slower is it? That's the DLPU's advantage.
 4. **Watch for one thing.** Log a warning only when "dog" (or another category you can show the camera) is in the top 3.
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+In lessons/02-classify/app/main.c, how do the model's uint8 output values become percentages, and where do the labels come from?
+```
+
+**Change it.** This is exercise 2 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/02-classify, log only the labels in the top results whose score is above 50%, and log "not sure" when none is. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The 50% is compared with the score after it's divided by 255, not with the raw byte.
+- The log still shows each label's percentage. In our test the assistant dropped the percentages, a change nobody asked for. Ask it to put them back, or undo that part.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+The app only ever logs "not sure", even with a cup right in front of the camera:
+<paste the log lines>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot's filter worked. Our camera looks at a living room, where the classifier is rarely above 50% sure, so it logged `not sure` most of the time: that's the model, not a bug.
+
 ## If something goes wrong
 
 <details>

@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Computer Vision</a>
-      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li class="current"><a href="../03-detect/" aria-current="page"><span class="num">3</span>Detect objects</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
+      <ol><li><a href="../01-frames/"><span class="num">1</span>Read video frames</a></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li class="current"><a href="../03-detect/" aria-current="page"><span class="num">3</span>Detect objects</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -200,6 +200,22 @@ for (size_t i = 0; i &lt; count; i++) {
 <li><strong>Ignore small things.</strong> Skip objects whose box is smaller than 5% of the picture. Box area is <code>(right - left) * (bottom - top)</code>.</li>
 <li><strong>Let the hardware do it.</strong> On an ARTPEC-9, change <code>cpu-proc</code> to <code>a9-gpu-proc</code>; on ARTPEC-8, to <code>axis-a8-gpu-proc</code>. Does the time change?</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/03-detect/app/main.c turns the model&#39;s four output tensors into a list of objects with labels and boxes.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/03-detect, log only the person detections, and how many people there are in each frame. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The app still logs once a second. &quot;In each frame&quot; is about counting, not logging, but in both of our test runs the assistant removed the once-a-second limit, and the app logged ten lines a second. Ask it to keep the limit.</li>
+<li>The timing in milliseconds is still in the log line, so you can compare the speed with the original.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>After the change the log fills up with lines like these. Keep logging once a second:
+&lt;paste a few log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot&#39;s person filter was right, but the app logged every frame on the camera, as described above.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>Expected 4 model outputs</code></summary><p>The app expects a detector with the four-list output described above. Models without built-in post-processing, such as YOLOv5, return one large tensor instead; lesson 5 shows how to read that.</p>

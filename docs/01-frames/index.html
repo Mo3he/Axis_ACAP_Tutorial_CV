@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Computer Vision</a>
-      <ol><li class="current"><a href="../01-frames/" aria-current="page"><span class="num">1</span>Read video frames</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
+      <ol><li class="current"><a href="../01-frames/" aria-current="page"><span class="num">1</span>Read video frames</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -168,6 +168,22 @@ unsigned pitch  = vdo_map_get_uint32(info, &quot;pitch&quot;, width);</code></pr
 <li><strong>Use color.</strong> Read the UV plane too and log the average color. NV12 stores it after the Y plane, at <code>y&nbsp;+&nbsp;pitch&nbsp;*&nbsp;height</code>.</li>
 <li><strong>A light meter.</strong> Turn brightness into a stateful event &quot;Dark&quot; with the code from Foundations lesson 3, so the camera can switch on a light. (You&#39;ll need lesson 4&#39;s trick to send events from a frame loop.)</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/01-frames/app/main.c computes brightness and motion from an NV12 frame. What is the pitch, and why isn&#39;t it always the same as the width?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 3 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/01-frames, also read the UV plane of each NV12 frame and log the average U and V values next to the brightness. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The UV plane starts at <code>y&nbsp;+&nbsp;pitch&nbsp;*&nbsp;height</code>, has half as many rows as the picture, and stores U and V in pairs. Each row is <code>pitch</code> bytes long, not <code>width</code>.</li>
+<li>A gray or white scene gives U and V close to 128. Values near 0 usually mean the code reads from the wrong place.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The app logs U and V values that don&#39;t change when I hold something red in front of the camera:
+&lt;paste the log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot got the plane math right. On our camera, a mostly white room gave <code>U&nbsp;127.0&nbsp;V&nbsp;126.8</code>.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>Could not create the VDO stream</code></summary><p>The camera can&#39;t deliver the stream you asked for, for example a resolution larger than the sensor or a format it doesn&#39;t support. Check the size, and that the app&#39;s manifest asks for the <code>video</code> group: without it, the app isn&#39;t allowed to read video.</p>

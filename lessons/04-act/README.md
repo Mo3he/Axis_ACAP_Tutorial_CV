@@ -215,6 +215,37 @@ The event library does its work, including finishing the declaration, through GL
 3. **Several objects.** Let `ObjectType` take a list such as `cat,dog`, and count both.
 4. **How long was it there?** When the event switches off, log how long it was on.
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+In lessons/04-act/app/main.c, how does HoldSeconds stop the event from flickering on and off when the object is hidden for a moment?
+```
+
+**Change it.** This is exercise 4 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/04-act, when the event switches off, log how long it was on, in seconds. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The time includes `HoldSeconds`, because the event stays on that long after the object leaves. Decide whether that's what you want to log.
+- If the app stops while the event is on, the time is logged then too.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+The logged time is always 0 seconds:
+<paste the log lines>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot's change was small and correct. With `ObjectType` set to `couch` and then to `giraffe`, it logged `No giraffe for 3 s: event OFF after 43.5 s`.
+
 ## If something goes wrong
 
 <details>

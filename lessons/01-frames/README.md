@@ -177,6 +177,37 @@ When someone changes, for example, the image rotation, the camera restarts its v
 3. **Use color.** Read the UV plane too and log the average color. NV12 stores it after the Y plane, at `y + pitch * height`.
 4. **A light meter.** Turn brightness into a stateful event "Dark" with the code from Foundations lesson 3, so the camera can switch on a light. (You'll need lesson 4's trick to send events from a frame loop.)
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+Explain how lessons/01-frames/app/main.c computes brightness and motion from an NV12 frame. What is the pitch, and why isn't it always the same as the width?
+```
+
+**Change it.** This is exercise 3 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/01-frames, also read the UV plane of each NV12 frame and log the average U and V values next to the brightness. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The UV plane starts at `y + pitch * height`, has half as many rows as the picture, and stores U and V in pairs. Each row is `pitch` bytes long, not `width`.
+- A gray or white scene gives U and V close to 128. Values near 0 usually mean the code reads from the wrong place.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+The app logs U and V values that don't change when I hold something red in front of the camera:
+<paste the log lines>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot got the plane math right. On our camera, a mostly white room gave `U 127.0 V 126.8`.
+
 ## If something goes wrong
 
 <details>

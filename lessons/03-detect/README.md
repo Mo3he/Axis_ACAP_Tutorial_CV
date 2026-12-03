@@ -179,6 +179,37 @@ Unlike lesson 2's model, this one returns ordinary floating-point numbers: its l
 3. **Ignore small things.** Skip objects whose box is smaller than 5% of the picture. Box area is `(right - left) * (bottom - top)`.
 4. **Let the hardware do it.** On an ARTPEC-9, change `cpu-proc` to `a9-gpu-proc`; on ARTPEC-8, to `axis-a8-gpu-proc`. Does the time change?
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+Explain how lessons/03-detect/app/main.c turns the model's four output tensors into a list of objects with labels and boxes.
+```
+
+**Change it.** This is exercise 1 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/03-detect, log only the person detections, and how many people there are in each frame. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The app still logs once a second. "In each frame" is about counting, not logging, but in both of our test runs the assistant removed the once-a-second limit, and the app logged ten lines a second. Ask it to keep the limit.
+- The timing in milliseconds is still in the log line, so you can compare the speed with the original.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+After the change the log fills up with lines like these. Keep logging once a second:
+<paste a few log lines>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot's person filter was right, but the app logged every frame on the camera, as described above.
+
 ## If something goes wrong
 
 <details>
