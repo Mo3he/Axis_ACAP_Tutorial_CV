@@ -3,7 +3,7 @@
 ## 1.2.1
 
 - Lesson 2 (1.0.2) works on cameras that only give the picture sizes in their own list, such as AXIS OS 11.11: when VDO gives bigger frames than the model's 224x224, the app scales them while converting them to RGB, instead of stopping with `VDO did not give the requested 224x224 frames`.
-- Every lesson now also works on AXIS OS 11.11, tested on an AXIS P1467-LE (ARTPEC-8).
+- The lessons now support AXIS OS 11.11 up to 13, tested on an AXIS P1467-LE (ARTPEC-8) with AXIS OS 11.11.
 
 ## AI assistants, December 2026
 

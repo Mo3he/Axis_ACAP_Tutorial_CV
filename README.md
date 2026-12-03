@@ -31,7 +31,7 @@ This is the computer vision track of the [ACAP tutorials](https://github.com/Mo3
 
 | | |
 | --- | --- |
-| AXIS OS | 12.10 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. Every lesson also works on AXIS OS 11.11. |
+| AXIS OS | 11.11 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. |
 | Cameras | ARTPEC-9 and ARTPEC-8 run the models on their DLPU. Other cameras fall back to the CPU, much slower. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`). Every release includes `armv7hf` packages, but every camera in "Tested on" is `aarch64`. |
 | Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8) with AXIS OS 12.11, AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode, and AXIS P1467-LE (ARTPEC-8) with AXIS OS 11.11. On the CV75 the apps run on the CPU. |
