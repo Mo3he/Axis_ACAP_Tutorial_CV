@@ -35,7 +35,7 @@ This track builds on the [ACAP Foundations](https://axis.mohome.net/Axis_ACAP_Tu
 Open a terminal and load your camera settings, so `cam.sh` works:
 
 ```sh
-source ~/acap/Axis_ACAP_Tutorials/camera.env
+. ~/acap/Axis_ACAP_Tutorials/camera.env
 ```
 
 Every `cam.sh` command prints the `curl` request it sends to the camera's VAPIX API; [Foundations lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/) lists them all.
