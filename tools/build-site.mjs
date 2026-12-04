@@ -321,6 +321,11 @@ function page({ title, description, depth, body, canonical }) {
   <meta property="og:url" content="${canonical}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
+  <meta property="og:image" content="https://axis.mohome.net/og-learn-acap">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="${up}assets/base.css?v=${versionOf(path.join(ROOT, "site/base.css"))}">
   <link rel="stylesheet" href="${up}assets/tutorial.css?v=${versionOf(path.join(ROOT, "site/tutorial.css"))}">
 </head>
