@@ -480,6 +480,13 @@ The camera's view looks different from the training pictures: other angles, dist
 
 YOLOv5 and the Axis patch are licensed under the **AGPL-3.0**, and Ultralytics, YOLOv5's maker, states that models trained with it are covered by the AGPL-3.0 too. The models in `app/model/` and in this lesson's signed package include that license as `model/YOLOv5_LICENSE.txt`. If you ship a product with a YOLOv5 model, read the [YOLOv5 license](https://github.com/ultralytics/yolov5/blob/master/LICENSE) first. The app code itself is BSD 3-Clause like the rest of this tutorial.
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`object-detection-yolov5`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/object-detection-yolov5): a YOLOv5 detector on ARTPEC-8 and ARTPEC-9.
+- [Run YOLOv5 on ARTPEC-8 and ARTPEC-9](https://github.com/AxisCommunications/axis-model-zoo/blob/main/docs/yolov5.md), in the Axis model zoo: training and exporting YOLOv5 for the cameras.
+
 ## Next
 
 You've gone from reading frames to running a model you trained yourself. From here, the [Overlays track](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/) draws your detections on the video, and the [IoT track](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/) sends them to other systems, such as MQTT and Home Assistant.

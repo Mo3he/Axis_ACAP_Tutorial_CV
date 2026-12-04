@@ -224,6 +224,12 @@ It's probably not giving frames back. Every `vdo_stream_get_buffer` needs a matc
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`vdostream`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/vdostream): reading frames with VDO.
+
 ## Next
 
 Your app can see. In [lesson 2](../02-classify/README.md) it learns what it's looking at, with a neural network on the camera's AI accelerator.

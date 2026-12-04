@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Computer Vision</a>
-      <ol><li class="current"><a href="../01-frames/" aria-current="page"><span class="num">1</span>Read video frames</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
+      <ol><li class="current"><a href="../01-frames/" aria-current="page"><span class="num">1</span>Read video frames</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-classify/"><span class="num">2</span>Classify what the camera sees</a></li><li><a href="../03-detect/"><span class="num">3</span>Detect objects</a></li><li><a href="../04-act/"><span class="num">4</span>Act on what it sees</a></li><li><a href="../05-train/"><span class="num">5</span>Train your own detector</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -189,7 +189,12 @@ unsigned pitch  = vdo_map_get_uint32(info, &quot;pitch&quot;, width);</code></pr
 <summary><code>Could not create the VDO stream</code></summary><p>The camera can&#39;t deliver the stream you asked for, for example a resolution larger than the sensor or a format it doesn&#39;t support. Check the size, and that the app&#39;s manifest asks for the <code>video</code> group: without it, the app isn&#39;t allowed to read video.</p>
 </details><details>
 <summary>The app stops logging after a few frames</summary><p>It&#39;s probably not giving frames back. Every <code>vdo_stream_get_buffer</code> needs a matching <code>vdo_stream_buffer_unref</code>.</p>
-</details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/vdostream" target="_blank" rel="noopener"><code>vdostream</code></a>: reading frames with VDO.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>Your app can see. In <a href="../02-classify/">lesson 2</a> it learns what it&#39;s looking at, with a neural network on the camera&#39;s AI accelerator.</p>
 
       <nav class="pager" aria-label="Lesson navigation">

@@ -233,6 +233,12 @@ Another app is probably using the AI accelerator, such as AXIS Object Analytics.
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`vdo-larod`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/vdo-larod): frames from VDO into a model with larod.
+
 ## Next
 
 Classification names the whole picture. In [lesson 3](../03-detect/README.md) the camera finds *every* object and *where* it is.

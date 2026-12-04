@@ -233,6 +233,12 @@ Lower `MinConfidence`, and check what the camera sees: the model only knows COCO
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`object-detection`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/object-detection): an SSD MobileNet object detector.
+
 ## Next
 
 The app knows what's in view. In [lesson 4](../04-act/README.md) it does something about it: it sends an event the camera's rules can act on.

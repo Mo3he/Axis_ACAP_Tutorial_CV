@@ -269,6 +269,13 @@ Check the spelling of `ObjectType` against `labels.txt`: it must match exactly, 
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`object-detection`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/object-detection): an SSD MobileNet object detector.
+- [`axevent`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent): sending events.
+
 ## Next
 
 The model only knows COCO's 80 objects. In [lesson 5](../05-train/README.md) you train your own detector, for the things that matter to you, and run it on the camera.
