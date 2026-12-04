@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- Lessons 2 to 5 (2: 1.0.3, 3 to 5: 1.0.1): the package's `LICENSE`, which the camera shows, now also says where the model comes from and has its license: Apache-2.0 for the Coral models in lessons 2 to 4, and AGPL-3.0 for lesson 5's YOLOv5 models, with where their source is and credit for the Hard Hats training data.
+
 ## 1.2.1
 
 - Lesson 2 (1.0.2) works on cameras that only give the picture sizes in their own list, such as AXIS OS 11.11: when VDO gives bigger frames than the model's 224x224, the app scales them while converting them to RGB, instead of stopping with `VDO did not give the requested 224x224 frames`.

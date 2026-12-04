@@ -54,7 +54,7 @@ If you opened a new terminal, load `camera.env` first. Then move to this lesson'
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/02-classify
 ./build.sh
-cam.sh install build/CV_2_Classify_1_0_2_aarch64.eap
+cam.sh install build/CV_2_Classify_1_0_3_aarch64.eap
 cam.sh start cv_classify
 cam.sh follow cv_classify
 ```
@@ -64,7 +64,7 @@ cam.sh follow cv_classify
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/02-classify
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_2_Classify_1_0_2_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_2_Classify_1_0_3_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_classify"

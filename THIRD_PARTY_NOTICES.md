@@ -4,7 +4,7 @@ The lesson packages (`.eap`) contain code from this repository and, in lessons 2
 
 ## Models and labels in the packages
 
-Downloaded by each lesson's `Dockerfile` from a pinned commit of [google-coral/test_data](https://github.com/google-coral/test_data) and checked with SHA-256.
+Downloaded by each lesson's `Dockerfile` from a pinned commit of [google-coral/test_data](https://github.com/google-coral/test_data) and checked with SHA-256, with that repository's Apache-2.0 license. Where they come from and the license text are added to the package's `LICENSE`, which the camera shows.
 
 | Component | Lessons | License |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ The models were trained by Google on the ImageNet and COCO datasets. See the [Co
 | --- | --- | --- |
 | [YOLOv5](https://github.com/ultralytics/yolov5) by Ultralytics, commit `95ebf68f` | AGPL-3.0 | Training and export, downloaded into the training container |
 | Axis YOLOv5 patches and COCO checkpoints for ARTPEC-8 and ARTPEC-9, from the [Axis Model Zoo](https://github.com/AxisCommunications/axis-model-zoo/blob/main/docs/yolov5.md) | AGPL-3.0 | Applied to YOLOv5; the starting point for training |
-| The trained models in `lessons/05-train/app/model/` (`artpec8.tflite`, `artpec9.tflite`) | AGPL-3.0 | Included in lesson 5's package, with the license as `model/YOLOv5_LICENSE.txt` |
+| The trained models in `lessons/05-train/app/model/` (`artpec8.tflite`, `artpec9.tflite`) | AGPL-3.0 | Included in lesson 5's package; the package's `LICENSE`, which the camera shows, says where their source is and has the AGPL text, also as `model/YOLOv5_LICENSE.txt` |
 | [Hard Hats dataset](https://universe.roboflow.com/roboflow-universe-projects/hard-hats-fhbh5) by Roboflow Universe Projects, via [keremberke/hard-hat-detection](https://huggingface.co/datasets/keremberke/hard-hat-detection) | CC BY 4.0 | Sample training data, downloaded by `train.sh sample`; the models above were trained on 480 of its pictures |
 | PyTorch, TensorFlow, OpenCV and other Python packages in the training container | BSD, Apache-2.0 and similar | Training only, not distributed |
 
