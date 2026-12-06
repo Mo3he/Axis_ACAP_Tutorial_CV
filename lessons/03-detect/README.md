@@ -115,6 +115,9 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 ```
 <!-- /tabs -->
 
+> [!NOTE]
+> The app reads its settings in its frame loop. Right after it starts, the first change can take up to a minute to show; after that, changes show within a few seconds.
+
 Lower values show more objects, including more mistakes. Higher values show fewer, more certain ones.
 
 ## How the code works
