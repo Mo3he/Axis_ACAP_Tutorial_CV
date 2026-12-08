@@ -310,7 +310,7 @@ function crumbFor(depth) {
 function page({ title, description, depth, body, canonical }) {
   const up = depth ? "../" : "";
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en"${config.hue ? ` style="--hue:${Number(config.hue)}"` : ""}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -470,7 +470,7 @@ ${content}
     .map((t) => {
       const soon = t.status === "soon";
       const inner = `<strong>${esc(t.title)}</strong><span>${esc(t.summary)}</span><small>${soon ? "Coming soon" : esc(t.lessons || "")}</small>`;
-      return soon ? `<li class="soon"><div>${inner}</div></li>` : `<li><a href="${esc(t.href)}">${inner}</a></li>`;
+      return soon ? `<li class="soon"><div>${inner}</div></li>` : `<li${t.hue ? ` style="--hue:${Number(t.hue)}"` : ""}><a href="${esc(t.href)}">${inner}</a></li>`;
     })
     .join("\n");
   const landing = `  <header class="hero">

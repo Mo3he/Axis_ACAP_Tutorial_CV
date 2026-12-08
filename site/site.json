@@ -1,6 +1,9 @@
 {
   "repo": "Mo3he/Axis_ACAP_Tutorial_CV",
-  "hub": { "repo": "Mo3he/Axis_ACAP_Tutorials" },
+  "hue": 262,
+  "hub": {
+    "repo": "Mo3he/Axis_ACAP_Tutorials"
+  },
   "title": "Computer vision on Axis cameras | Learn ACAP",
   "shortTitle": "Computer Vision",
   "kicker": "Learn ACAP · Computer vision track",
