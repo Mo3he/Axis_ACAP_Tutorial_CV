@@ -20,11 +20,11 @@
       "vendor": "Your name",
       "vendorId": "0000000000",
       "vendorUrl": "https://example.com",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "runMode": "respawn",
       "compatibleOsVersions": [
         {
-          "min": "12.10.68",
+          "min": "11.11",
           "max": "13"
         }
       ]

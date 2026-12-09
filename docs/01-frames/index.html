@@ -82,14 +82,14 @@
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_CV.git
 cd Axis_ACAP_Tutorial_CV/lessons/01-frames
 ./build.sh
-cam.sh install build/CV_1_Frames_1_0_0_aarch64.eap
+cam.sh install build/CV_1_Frames_1_0_1_aarch64.eap
 cam.sh start cv_frames
 cam.sh follow cv_frames</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_CV.git
 cd Axis_ACAP_Tutorial_CV/lessons/01-frames
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_1_Frames_1_0_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/CV_1_Frames_1_0_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_frames&quot;

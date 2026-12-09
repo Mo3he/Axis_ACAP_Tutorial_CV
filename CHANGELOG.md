@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.2.3
 
+- Lesson apps in this release: Frames 1.0.1, Classify 1.0.4, Detect 1.0.2, Act 1.0.2, YOLO 1.0.2.
+- The lesson apps declare AXIS OS 11.11 as their minimum (`compatibleOsVersions`), as the README already said; they declared 12.10.68. AXIS OS before 12.10 ignores the field.
 - Lesson 3: a note that the first settings change after the app starts can take up to a minute to show.
 
 ## 1.2.2

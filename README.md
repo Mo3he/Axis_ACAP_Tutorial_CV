@@ -46,7 +46,7 @@ cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_CV.git
 cd Axis_ACAP_Tutorial_CV/lessons/03-detect
 ./build.sh
-cam.sh install build/CV_3_Detect_1_0_1_aarch64.eap
+cam.sh install build/CV_3_Detect_1_0_2_aarch64.eap
 cam.sh start cv_detect
 cam.sh follow cv_detect
 ```
