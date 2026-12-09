@@ -1,7 +1,7 @@
 ---
 title: Detect objects
 summary: Find every object in view, what it is and where it is, with a detector on the AI accelerator. Use larod's preprocessing to turn camera frames into model input.
-time: 45 minutes
+time: 45 to 90 minutes
 needs: Lesson 2
 code: yes
 ---

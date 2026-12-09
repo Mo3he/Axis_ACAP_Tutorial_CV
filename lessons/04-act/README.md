@@ -1,7 +1,7 @@
 ---
 title: Act on what it sees
 summary: Turn detections into a camera event, on while a chosen object is in view, so the camera's own rules can record, publish MQTT, show text or switch a light.
-time: 30 minutes
+time: 30 to 60 minutes
 needs: Lesson 3
 code: yes
 ---

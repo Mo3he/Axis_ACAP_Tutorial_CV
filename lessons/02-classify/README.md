@@ -1,7 +1,7 @@
 ---
 title: Classify what the camera sees
 summary: Run a neural network on the camera's AI accelerator and have it name what's in the picture. The four steps every on-camera AI app follows.
-time: 45 minutes
+time: 45 to 90 minutes
 needs: Lesson 1
 code: yes
 ---

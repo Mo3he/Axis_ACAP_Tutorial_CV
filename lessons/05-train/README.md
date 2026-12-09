@@ -1,7 +1,7 @@
 ---
 title: Train your own detector
 summary: Train a YOLOv5 object detector on your own pictures, on your own computer, and run it on the camera's AI accelerator. Start with a ready-made hard hat dataset.
-time: 1 to 2 hours, mostly waiting for training
+time: 2 to 4 hours, mostly waiting for training
 needs: Lesson 3
 code: yes
 ---

@@ -1,7 +1,7 @@
 ---
 title: Read video frames
 summary: Get raw video frames from the camera with the VDO API, look at the pixels, and measure brightness and motion. Every vision app starts here.
-time: 30 minutes
+time: 30 to 60 minutes
 needs: Foundations lessons 0 to 3
 code: yes
 ---
@@ -18,6 +18,8 @@ code: yes
 ## The idea
 
 The camera's image pipeline already does the hard work: it reads the sensor, fixes exposure and color, and can scale the picture to any size. VDO lets your app tap into that pipeline and ask for its own **stream**: a size, a format and a frame rate. It then hands you one frame at a time, as a block of memory.
+
+![The camera's image pipeline reads the sensor and scales the picture. VDO gives your app its own 640x360 NV12 stream at 10 frames per second, one frame at a time. The app, cv_frames, measures brightness and motion, gives each buffer back to VDO, and logs the two numbers once a second to the system log.](images/how-it-works.webp)
 
 This app asks for a small 640x360 stream at 10 frames per second. Once a second it looks at the frame and logs two numbers:
 
