@@ -58,7 +58,7 @@ If you opened a new terminal, load `camera.env` first. Then move to this lesson'
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/03-detect
 ./build.sh
-cam.sh install build/CV_3_Detect_1_0_2_aarch64.eap
+cam.sh install build/CV_3_Detect_1_0_3_aarch64.eap
 cam.sh start cv_detect
 cam.sh follow cv_detect
 ```
@@ -68,7 +68,7 @@ cam.sh follow cv_detect
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/03-detect
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_3_Detect_1_0_2_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_3_Detect_1_0_3_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=cv_detect"
@@ -114,9 +114,6 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
   --data-urlencode root.cv_detect.MinConfidence=30
 ```
 <!-- /tabs -->
-
-> [!NOTE]
-> The app reads its settings in its frame loop. Right after it starts, the first change can take up to a minute to show; after that, changes show within a few seconds.
 
 Lower values show more objects, including more mistakes. Higher values show fewer, more certain ones.
 
@@ -173,7 +170,14 @@ for (size_t i = 0; i < count; i++) {
 
 Unlike lesson 2's model, this one returns ordinary floating-point numbers: its last layer turns the quantized values back into real scores and coordinates.
 
-`MinConfidence` is a parameter ([Foundations lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/)). The app reads it once a second, so a change takes effect without a restart.
+`MinConfidence` is a parameter ([Foundations lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/)). The app reads it once, at the start, and asks the camera to call `on_min_confidence()` when it changes, so a change takes effect within a second, without a restart:
+
+```c
+while (g_main_context_iteration(NULL, FALSE)) {
+}
+```
+
+The camera's call comes through GLib's main loop. The Foundations apps run that loop, but this app spends its time in its own frame loop, waiting for frames, so after each frame it lets GLib do whatever is waiting. Why not ask the camera for the setting each second, with `ax_parameter_get`? We tried: right after several settings were saved at once, the camera took a whole minute to answer, and the app looked at no frames meanwhile.
 
 ## Try it yourself
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Lesson apps: Detect 1.0.3, Act 1.0.3, YOLO 1.0.3.
+- Lessons 3 to 5: settings changes show within a second. The apps no longer ask the camera for their settings in the frame loop: right after several settings were saved at once, `ax_parameter_get` took a whole minute to answer, and the app looked at no frames meanwhile. Now the camera calls the app when a setting changes (`ax_parameter_register_callback`), and the frame loop lets GLib deliver the call. Lesson 3 explains how, and its note about the first change taking up to a minute is gone.
+
 ## 1.2.3
 
 - Lesson apps in this release: Frames 1.0.1, Classify 1.0.4, Detect 1.0.2, Act 1.0.2, YOLO 1.0.2.

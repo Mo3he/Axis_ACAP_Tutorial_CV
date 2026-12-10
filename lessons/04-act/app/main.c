@@ -159,7 +159,12 @@ static larodModel* create_preprocessing(larodConnection* conn,
     return pp;
 }
 
-// NEW: the settings, read again each second so changes apply at once.
+// NEW: the settings, as the camera last sent them. Asking the camera each
+// second, with ax_parameter_get(), can stall the app: right after several
+// settings were saved at once, the camera took a whole minute to answer, and
+// no frames were looked at meanwhile. So the app asks once, at the start, and
+// the camera calls on_setting() with each new value. The call comes from
+// g_main_context_iteration() in the frame loop.
 typedef struct {
     gchar* object;
     float min_confidence;
@@ -167,25 +172,41 @@ typedef struct {
     unsigned hold_seconds;
 } Settings;
 
-static int get_int(AXParameter* params, const char* name, int fallback, int lo, int hi) {
-    gchar* value = NULL;
-    int result   = fallback;
-    if (ax_parameter_get(params, name, &value, NULL)) {
-        result = CLAMP(atoi(value), lo, hi);
+static void on_setting(const gchar* name, const gchar* value, gpointer data) {
+    Settings* settings = data;
+    // The name comes as root.<app>.<setting>.
+    const char* dot = strrchr(name, '.');
+    name            = dot ? dot + 1 : name;
+    if (!value) {
+        return;
     }
-    g_free(value);
-    return result;
+    if (g_strcmp0(name, "ObjectType") == 0) {
+        g_free(settings->object);
+        settings->object = g_strstrip(g_strdup(value));
+    } else if (g_strcmp0(name, "MinConfidence") == 0) {
+        settings->min_confidence = CLAMP(atoi(value), 1, 99) / 100.0f;
+    } else if (g_strcmp0(name, "MinCount") == 0) {
+        settings->min_count = CLAMP(atoi(value), 1, 50);
+    } else if (g_strcmp0(name, "HoldSeconds") == 0) {
+        settings->hold_seconds = CLAMP(atoi(value), 0, 600);
+    }
 }
 
-static void read_settings(AXParameter* params, Settings* settings) {
-    g_free(settings->object);
-    if (!ax_parameter_get(params, "ObjectType", &settings->object, NULL)) {
-        settings->object = g_strdup("person");
+static void watch_settings(AXParameter* params, Settings* settings) {
+    *settings = (Settings){g_strdup("person"), 0.5f, 1, 3};
+    static const char* const names[] = {"ObjectType", "MinConfidence", "MinCount", "HoldSeconds"};
+    for (size_t i = 0; i < G_N_ELEMENTS(names); i++) {
+        gchar* value = NULL;
+        if (ax_parameter_get(params, names[i], &value, NULL)) {
+            on_setting(names[i], value, settings);
+        }
+        g_free(value);
+        GError* error = NULL;
+        if (!ax_parameter_register_callback(params, names[i], on_setting, settings, &error)) {
+            syslog(LOG_WARNING, "Could not watch the setting %s: %s", names[i], error->message);
+            g_error_free(error);
+        }
     }
-    g_strstrip(settings->object);
-    settings->min_confidence = get_int(params, "MinConfidence", 50, 1, 99) / 100.0f;
-    settings->min_count      = get_int(params, "MinCount", 1, 1, 50);
-    settings->hold_seconds   = get_int(params, "HoldSeconds", 3, 0, 600);
 }
 
 // NEW: declare the stateful event, as in foundations lesson 3. "active" is the
@@ -254,8 +275,8 @@ int main(void) {
     // NEW: events and settings.
     AXEventHandler* events = ax_event_handler_new();
     guint event_id         = declare_event(events);
-    Settings config        = {0};
-    read_settings(params, &config);
+    Settings config;
+    watch_settings(params, &config);
     gboolean present    = FALSE;
     gboolean announced  = FALSE;
     double last_seen_ms = 0;
@@ -397,9 +418,8 @@ int main(void) {
         }
         double inference_ms = now_ms() - start;
 
-        // NEW: axevent works through GLib's main loop, which this app doesn't
-        // run (it waits for frames instead). Let GLib handle whatever is
-        // pending, such as finishing the event declaration, after each frame.
+        // Let GLib do what is waiting, such as calling on_setting(). NEW:
+        // axevent works through GLib too: finishing the event declaration.
         while (g_main_context_iteration(NULL, FALSE)) {
         }
 
@@ -440,7 +460,6 @@ int main(void) {
                 announced = TRUE;
                 send_event(events, event_id, present, config.object, matching);
             }
-            read_settings(params, &config);
             syslog(LOG_DEBUG, "[%.1f ms] %d %s", inference_ms, matching, config.object);
         }
     }

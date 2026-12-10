@@ -34,7 +34,7 @@ Detectors flicker: an object at 52% one frame may be at 48% the next, or hidden 
 | `MinCount` | `1` | How many of them must be in view, for "three or more people" |
 | `HoldSeconds` | `3` | How long the object must be gone before the event switches off |
 
-The app reads them once a second, so changes take effect at once.
+The camera tells the app when they change, as in lesson 3, so changes take effect within a second.
 
 ## Build, install and run
 
@@ -46,7 +46,7 @@ If you opened a new terminal, load `camera.env` first. Then move to this lesson'
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/04-act
 ./build.sh
-cam.sh install build/CV_4_Act_1_0_2_aarch64.eap
+cam.sh install build/CV_4_Act_1_0_3_aarch64.eap
 ```
 
 ### curl
@@ -54,7 +54,7 @@ cam.sh install build/CV_4_Act_1_0_2_aarch64.eap
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/04-act
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_4_Act_1_0_2_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_4_Act_1_0_3_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 ```
 <!-- /tabs -->
@@ -203,7 +203,7 @@ while (g_main_context_iteration(NULL, FALSE)) {
 }
 ```
 
-The event library does its work, including finishing the declaration, through GLib's **main loop**. The Foundations apps ran that loop, `g_main_loop_run()`, so it just happened. This app spends its time in its own frame loop instead, so after each frame it lets GLib handle anything that's waiting. Without these two lines the declaration never completes, the event never appears in the rule editor, and there is no error message to tell you why.
+The event library does its work, including finishing the declaration, through GLib's **main loop**, like the settings callbacks in lesson 3. The Foundations apps ran that loop, `g_main_loop_run()`, so it just happened. This app spends its time in its own frame loop instead, so after each frame it lets GLib handle anything that's waiting. Without these two lines the declaration never completes, the event never appears in the rule editor, and there is no error message to tell you why.
 
 > [!TIP]
 > Any app with its own loop, not just this one, needs this if it uses events, parameter callbacks or other GLib-based APIs.

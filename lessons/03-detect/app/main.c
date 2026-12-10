@@ -163,15 +163,33 @@ static larodModel* create_preprocessing(larodConnection* conn,
     return pp;
 }
 
-// MinConfidence is read again each second, so changing it takes effect at once.
-static float min_confidence(AXParameter* params) {
+// MinConfidence, as the camera last sent it. Asking the camera each second,
+// with ax_parameter_get(), can stall the app: right after several settings
+// were saved at once, the camera took a whole minute to answer, and no frames
+// were looked at meanwhile. So the app asks once, at the start, and the camera
+// calls on_min_confidence() with each new value. The call comes from
+// g_main_context_iteration() in the frame loop.
+static float min_confidence = 0.5f;
+
+static void on_min_confidence(const gchar* name, const gchar* value, gpointer user_data) {
+    (void)name;
+    (void)user_data;
+    if (value) {
+        min_confidence = CLAMP(atoi(value), 1, 99) / 100.0f;
+    }
+}
+
+static void watch_min_confidence(AXParameter* params) {
     gchar* value = NULL;
-    float result = 0.5f;
     if (ax_parameter_get(params, "MinConfidence", &value, NULL)) {
-        result = CLAMP(atoi(value), 1, 99) / 100.0f;
+        on_min_confidence("MinConfidence", value, NULL);
     }
     g_free(value);
-    return result;
+    GError* error = NULL;
+    if (!ax_parameter_register_callback(params, "MinConfidence", on_min_confidence, NULL, &error)) {
+        syslog(LOG_WARNING, "Could not watch MinConfidence: %s", error->message);
+        g_error_free(error);
+    }
 }
 
 int main(void) {
@@ -186,6 +204,7 @@ int main(void) {
         syslog(LOG_ERR, "Could not open parameters: %s", perror->message);
         return EXIT_FAILURE;
     }
+    watch_min_confidence(params);
     size_t num_labels = 0;
     gchar** labels    = load_labels(&num_labels);
 
@@ -324,19 +343,22 @@ int main(void) {
         }
         double inference_ms = now_ms() - start;
 
+        // Let GLib do what is waiting, such as calling on_min_confidence().
+        while (g_main_context_iteration(NULL, FALSE)) {
+        }
+
         if (now_ms() - last_log < 1000) {
             continue;
         }
         last_log = now_ms();
 
         // 4. Read the four lists. Only the first `count` entries are valid.
-        float threshold = min_confidence(params);
-        size_t count    = MIN((size_t)out[OUT_COUNT][0], max_detections);
-        GString* line   = g_string_new(NULL);
-        unsigned shown  = 0;
+        size_t count   = MIN((size_t)out[OUT_COUNT][0], max_detections);
+        GString* line  = g_string_new(NULL);
+        unsigned shown = 0;
         for (size_t i = 0; i < count; i++) {
             float score = out[OUT_SCORES][i];
-            if (score < threshold) {
+            if (score < min_confidence) {
                 continue;
             }
             size_t cls        = (size_t)out[OUT_CLASSES][i];
