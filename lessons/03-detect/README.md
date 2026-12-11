@@ -98,7 +98,7 @@ cv_detect[509924]: [111.0 ms] 2 objects: potted plant 89% at x 0.10-0.45 y 0.14-
 
 The time includes preprocessing and inference. The ARTPEC-8 is slower here, partly because AXIS Object Analytics was sharing its DLPU (see lesson 2).
 
-Walk into view and you appear as `person`. Change how sure the model must be:
+Walk into view and you appear as `person`. In a second terminal (load `camera.env` there too), change how sure the model must be:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -188,7 +188,7 @@ The camera's call comes through GLib's main loop. The Foundations apps run that 
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

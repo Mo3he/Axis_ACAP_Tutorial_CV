@@ -98,7 +98,7 @@ cv_yolo[562250]: Frames: 416x416 NV12, row pitch 416
 cv_yolo[562250]: [79.0 ms] 0 objects: none above the minimum confidence
 ```
 
-The sample model knows two classes: `hardhat`, and `no-hardhat` (a head without one). A person walking into view should show up as `no-hardhat`, and with a helmet on, as `hardhat`. Our test cameras look at empty rooms, so they log `0 objects`. On our test cameras a frame takes about 34 ms on ARTPEC-9 and 80 to 110 ms on ARTPEC-8.
+The sample model knows two classes: `hardhat`, and `no-hardhat` (a head without one). A person walking into view should show up as `no-hardhat`, and with a helmet on, as `hardhat`. Our test cameras look at rooms with nobody in them, so they log `0 objects`. A frame takes about 34 ms on ARTPEC-9 and 80 to 110 ms on ARTPEC-8.
 
 ## 2. Train it yourself
 
@@ -175,7 +175,7 @@ How to read the results:
 | **mAP50** | One number for both, over all confidence levels; a box counts if it overlaps the real one by at least half | 0.86 |
 | **mAP50-95** | The same, but stricter about how exactly the box fits | 0.39 |
 
-The best version of the model is saved as `runs/artpec9/weights/best.pt`. `EPOCHS`, `IMG_SIZE` and `BATCH` change the defaults (30, 416 and 16), for example `EPOCHS=60 ./train.sh train artpec9`.
+The best version of the model is saved as `runs/artpec9/weights/best.pt`. `EPOCHS`, `IMG_SIZE`, `BATCH` and `MODEL` change the defaults (30, 416, 16 and `yolov5n`), for example `EPOCHS=60 ./train.sh train artpec9`.
 
 ### Export
 
@@ -256,14 +256,18 @@ mv data data-sample          # keep the sample for later
 Objects: forklift 212, pallet 388
 ```
 
+If you have both kinds of camera, also train and export for the other chip (`./train.sh train artpec8` and `./train.sh export artpec8`): `out/` keeps the files for both.
+
 Then replace the sample models in the app with yours. Remove **both** chips' sample models first: a leftover `artpec8.tflite` would otherwise run on an ARTPEC-8 camera with your new labels, and give nonsense without any error.
 
 ```sh
 rm -f ../app/model/artpec8.* ../app/model/artpec9.*
 cp out/* ../app/model/
+cd ..
+./build.sh
 ```
 
-Export for the other chip too (`./train.sh train artpec8` and `./train.sh export artpec8`) if you have both kinds of camera.
+Then install the new package as in step 1.
 
 `prepare` puts one picture in five aside for validation, and keeps pictures without boxes as "nothing here" examples.
 
@@ -360,7 +364,7 @@ YOLOv5 doesn't sort out its answers. For a 416x416 picture it always returns **1
 #define VALUE(byte) (((int)(byte) - zero_point) * scale)
 ```
 
-The bytes become real numbers with the export's scale and zero point, which the app reads from `model/artpec9.txt` at startup.
+The bytes become real numbers with the export's scale and zero point, which the app reads at startup from `model/artpec9.txt` or `model/artpec8.txt`, whichever model it picked.
 
 ### 3. Filter
 
@@ -390,13 +394,13 @@ Going from best to worst, a box is dropped when it overlaps one already kept, of
 ## Try it yourself
 
 1. **A safety alarm.** Combine this app with lesson 4: send an event while a `no-hardhat` is in view.
-2. **Bigger model.** Set `MODEL=yolov5s` when training. It's more accurate and slower; compare the times on the camera.
+2. **Bigger model.** Train with `MODEL=yolov5s ./train.sh train artpec9`, then export as usual. It's more accurate and slower; compare the times on the camera.
 3. **Smaller pictures.** Train and export with `IMG_SIZE=320`: `IMG_SIZE=320 ./train.sh train artpec9`, then `IMG_SIZE=320 ./train.sh export artpec9`. Export needs it too, or it uses the default, 416. How much faster is the app, and how much lower is mAP?
 4. **More epochs.** Train for 60 epochs. Does mAP keep rising, or level off?
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

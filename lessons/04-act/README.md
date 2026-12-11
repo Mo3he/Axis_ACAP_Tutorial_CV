@@ -17,7 +17,7 @@ code: yes
 
 ## The idea
 
-Lesson 3 logged what the model saw, many times a second. Nobody wants a recording or an alarm per frame. What people want is a simple state: *is there a person in view right now, yes or no?*
+Lesson 3 looked at many frames a second and logged what the model saw. Nobody wants a recording or an alarm per frame. What people want is a simple state: *is there a person in view right now, yes or no?*
 
 This app watches for one kind of object and sends a **stateful event**, **Object present**, that is on while it's in view. You met stateful events in [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/). Once the event exists, the camera's rule editor can do anything with it: record video, publish MQTT, call a webhook, show text on the video or switch an output.
 
@@ -97,7 +97,7 @@ cv_act[517433]: Frames: 300x300 NV12, row pitch 300
 cv_act[517433]: 1 potted plant in view (best 87%): event ON
 ```
 
-Now make the plant "disappear" by asking for more certainty than the model has:
+Now, in a second terminal (load `camera.env` there too), make the plant "disappear" by asking for more certainty than the model has:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -217,7 +217,7 @@ The event library does its work, including finishing the declaration, through GL
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

@@ -43,8 +43,8 @@ Foundations lesson 6 (<https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/>) expl
 ## How the apps are written
 
 - One `main.c` per app, plain C with GLib. A `GMainLoop` runs the app; timers use `g_timeout_add_seconds()`; `SIGTERM` and `SIGINT` quit the loop through `g_unix_signal_add()`.
-- Logging is `syslog()`. The camera keeps `LOG_INFO` and more important messages; `LOG_DEBUG` is dropped unless the app turns it on.
-- Settings are declared in `manifest.json` under `paramConfig` and read with axparameter. axparameter calls its callbacks on its own thread, so a callback only copies the value and schedules the real work on the main loop with `g_idle_add()`, as the lessons do.
+- Logging is `syslog()`. The camera's system log keeps `LOG_INFO` and more important messages, and leaves out `LOG_DEBUG`, even when the app sends it with `setlogmask()` (Foundations lesson 5).
+- Settings are declared in `manifest.json` under `paramConfig` and read with axparameter. Never call `ax_parameter_*` from inside a parameter callback: that deadlocks. A callback only logs the change and schedules the real work on the main loop with `g_timeout_add()`, 300 ms later, as lesson 2 does; an `apply_pending` flag makes sure several changes at once are applied together, once.
 - Check every return value and every `GError`, log a clear message, and free what you allocate. Long-running work must not block the main loop.
 - Leave `version` and `appName` in `manifest.json` as they are, unless the reader asks. The lesson text installs the package by its file name, which contains the version, and a new `appName` installs a second app next to the old one.
 - Keep the comments short and for beginners, like the existing ones.

@@ -1,4 +1,4 @@
-# ACAP Tutorials: Computer Vision
+# ACAP Tutorials: Computer vision
 
 [![Build](https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/actions/workflows/build.yml/badge.svg)](https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/actions/workflows/build.yml)
 [![License](https://img.shields.io/github/license/Mo3he/Axis_ACAP_Tutorial_CV?style=flat)](LICENSE)
@@ -34,7 +34,7 @@ This is the computer vision track of the [ACAP tutorials](https://github.com/Mo3
 | AXIS OS | 11.11 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. |
 | Cameras | ARTPEC-9 and ARTPEC-8 run the models on their DLPU. Other cameras fall back to the CPU, much slower. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`). Every release includes `armv7hf` packages, but every camera in "Tested on" is `aarch64`. |
-| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8) with AXIS OS 12.11, AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode, and AXIS P1467-LE (ARTPEC-8) with AXIS OS 11.11. On the CV75 the apps run on the CPU. |
+| Tested on | AXIS P3288-LV (ARTPEC-9) and AXIS P3265-LVE (ARTPEC-8) with AXIS OS 12.11, AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode, and AXIS P1465-LE (ARTPEC-8) with AXIS OS 11.11. On the CV75 the apps run on the CPU. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |
 
 ## Installation
@@ -73,7 +73,7 @@ Axis_ACAP_Tutorial_CV/
 ├── lessons/NN-name/      one self-contained app per lesson
 │   ├── README.md         the lesson text (also rendered on the website)
 │   ├── build.sh          builds this lesson into ./build (identical in every lesson)
-│   ├── Dockerfile        builds the app and downloads its model (checked with SHA-256)
+│   ├── Dockerfile        builds the app (lessons 2 to 4: also downloads the model, checked with SHA-256)
 │   ├── app/              manifest.json, LICENSE, Makefile, C code
 │   └── images/           SVG diagrams and WebP images used by the lesson
 ├── tools/

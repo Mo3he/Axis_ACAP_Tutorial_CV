@@ -17,7 +17,7 @@ code: yes
 
 ## The idea
 
-A **model** is a trained neural network saved in a file. It takes an input, here a picture, and produces an output, here a score for each of 1000 kinds of things. Running a model once is called **inference**.
+A **model** is a trained neural network saved in a file. It takes an input, here a picture, and produces an output, here a score for each of 1000 kinds of things, plus one for "background". Running a model once is called **inference**.
 
 This lesson uses **MobileNetV2**, a small, well-known image classifier trained on the ImageNet photo collection. It knows 1000 categories, from "goldfish" and "keyboard" to "studio couch". It answers one question about the whole picture: *what is this?*
 
@@ -174,7 +174,7 @@ A **job request** ties the model to its input and output tensors. You create it 
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 
