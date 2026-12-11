@@ -216,7 +216,7 @@ int main(void) {
     //    pipeline does the scaling for free. Some cameras, such as those with
     //    AXIS OS 11, only give the sizes in their own list and pick the
     //    nearest one; the conversion below then scales it to the model's size. NV12 is the format every
-    //    Axis camera can deliver; some can't deliver RGB at all.
+    //    Axis device with video can deliver; some can't deliver RGB at all.
     g_autoptr(GError) gerror   = NULL;
     g_autoptr(VdoMap) settings = vdo_map_new();
     VdoPair32u resolution      = {.w = model_w, .h = model_h};

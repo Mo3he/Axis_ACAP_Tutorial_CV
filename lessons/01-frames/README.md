@@ -125,7 +125,7 @@ unsigned pitch  = vdo_map_get_uint32(info, "pitch", width);
 
 ### 2. What an NV12 frame looks like
 
-NV12 is the format every Axis camera can deliver. It stores the picture in two parts, one after the other:
+NV12 is the format every Axis device with video can deliver. It stores the picture in two parts, one after the other:
 
 | Part | Size | Holds |
 | --- | --- | --- |

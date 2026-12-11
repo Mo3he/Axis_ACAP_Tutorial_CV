@@ -15,7 +15,8 @@
 // Each second the app logs the objects above MinConfidence (a setting).
 //
 // New in this lesson: the frames arrive as YUV (NV12), the one format every
-// Axis camera can deliver, and larod converts them to the RGB the model wants.
+// Axis device with video can deliver, and larod converts them to the RGB the
+// model wants.
 
 #include <axsdk/axparameter.h>
 #include <errno.h>

@@ -32,7 +32,7 @@ Every on-camera AI app follows the same four steps:
 
 ### Where the model runs
 
-Axis cameras with an **ARTPEC-8** or **ARTPEC-9** chip have a **DLPU** (deep learning processing unit): a part of the chip built only for running neural networks. It's many times faster than the main processor. **larod** is the camera's service for running models; it offers each processor as a "device":
+Axis devices with an **ARTPEC-8** or **ARTPEC-9** chip have a **DLPU** (deep learning processing unit): a part of the chip built only for running neural networks. It's many times faster than the main processor. **larod** is the camera's service for running models; it offers each processor as a "device":
 
 | Device | Where it runs |
 | --- | --- |

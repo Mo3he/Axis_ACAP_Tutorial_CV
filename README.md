@@ -6,7 +6,7 @@
 [![Sponsor](https://img.shields.io/badge/Sponsor%20My%20Work-EA4AAA?style=flat&logo=github&logoColor=white)](https://github.com/sponsors/Mo3he)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mo3he)
 
-Hands-on tutorials for running AI models on Axis cameras with [ACAP](https://developer.axis.com/acap/). Read video frames, run neural networks on the camera's AI accelerator, detect objects and act on what the camera sees. Every lesson is a small app in C.
+Hands-on tutorials for running AI models on Axis devices with video using [ACAP](https://developer.axis.com/acap/). Read video frames, run neural networks on the camera's AI accelerator, detect objects and act on what the camera sees. Every lesson is a small app in C.
 
 **[Read the tutorials](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/)**
 
