@@ -14,7 +14,7 @@
 set -eu
 
 cd "$(dirname "$0")"
-ARCHES=${ARCHES:-"aarch64 armv7hf"}
+ARCHES=${ARCHES:-'aarch64 armv7hf'}
 
 # Every lesson ships an identical build.sh; catch copies that drifted.
 reference=$(ls lessons/*/build.sh | head -1)
@@ -35,5 +35,5 @@ for script in lessons/*/build.sh; do
 done
 
 echo
-echo "Packages in ./out:"
+echo 'Packages in ./out:'
 ls -1 out

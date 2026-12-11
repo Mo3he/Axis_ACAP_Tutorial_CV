@@ -65,7 +65,7 @@ Choose something your camera can see. Our ARTPEC-8 test camera looks at a plant;
 ### cam.sh
 
 ```sh
-cam.sh set cv_act ObjectType "potted plant"
+cam.sh set cv_act ObjectType 'potted plant'
 cam.sh start cv_act
 cam.sh follow cv_act
 ```

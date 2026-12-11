@@ -102,32 +102,32 @@ for spec in "${CAMS[@]}"; do
 		# A copy with other vendor details can't be upgraded in place.
 		cam remove "$app" >/dev/null 2>&1
 		mark_log "$app"
-		check "installs" sh -c "'$(dirname "$0")/cam.sh' install '$eap' | grep -q ': OK'"
-		check "starts" sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
+		check installs sh -c "'$(dirname "$0")/cam.sh' install '$eap' | grep -q ': OK'"
+		check starts sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
 		case "$app" in
 		cv_frames)
-			check "reads frames" log_has cv_frames "Stream: .* NV12"
-			check "measures brightness" log_has cv_frames "brightness .* motion"
+			check 'reads frames' log_has cv_frames 'Stream: .* NV12'
+			check 'measures brightness' log_has cv_frames 'brightness .* motion'
 			;;
 		cv_classify)
 			# The first load on a camera converts the model for its DLPU.
-			check "loads the model" log_has cv_classify "Model loaded in" 180
-			check "classifies frames" log_has cv_classify "ms\] .*%"
+			check 'loads the model' log_has cv_classify 'Model loaded in' 180
+			check 'classifies frames' log_has cv_classify 'ms\] .*%'
 			;;
 		cv_detect)
-			check "loads the model" log_has cv_detect "Model loaded in" 180
-			check "detects" log_has cv_detect "ms\] [0-9]* object"
+			check 'loads the model' log_has cv_detect 'Model loaded in' 180
+			check detects log_has cv_detect 'ms\] [0-9]* object'
 			;;
 		cv_yolo)
-			check "picks a model for its chip" log_has cv_yolo "Using larod device .* with model/artpec"
-			check "loads the model" log_has cv_yolo "Model loaded in" 180
-			check "parses YOLOv5 output" log_has cv_yolo "ms\] [0-9]* object"
+			check 'picks a model for its chip' log_has cv_yolo 'Using larod device .* with model/artpec'
+			check 'loads the model' log_has cv_yolo 'Model loaded in' 180
+			check 'parses YOLOv5 output' log_has cv_yolo 'ms\] [0-9]* object'
 			;;
 		cv_act)
 			cam set cv_act ObjectType person >/dev/null
-			check "reads its settings" log_has cv_act "Watching for person"
-			check "loads the model" log_has cv_act "Model loaded in" 180
-			check "declares its event" event_declared cv_act
+			check 'reads its settings' log_has cv_act 'Watching for person'
+			check 'loads the model' log_has cv_act 'Model loaded in' 180
+			check 'declares its event' event_declared cv_act
 			;;
 		esac
 		cam stop "$app" >/dev/null 2>&1

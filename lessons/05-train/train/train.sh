@@ -23,19 +23,19 @@ if [ -z "$RUNTIME" ]; then
 	elif command -v podman >/dev/null 2>&1; then
 		RUNTIME=podman
 	else
-		echo "Error: neither Docker nor Podman is available (see Foundations lesson 0)" >&2
+		echo 'Error: neither Docker nor Podman is available (see Foundations lesson 0)' >&2
 		exit 1
 	fi
 fi
 
 image=acap-tutorial-yolov5-train
-echo "==> Building the training image (the first time takes a while: it downloads about 3 GB)"
+echo '==> Building the training image (the first time takes a while: it downloads about 3 GB)'
 "$RUNTIME" build --tag "$image" .
 
 # Docker on Linux runs containers as root, which would leave data/, runs/
 # and out/ owned by root. Run as you instead. (Podman, and Docker Desktop on
 # macOS and Windows, already map files to your user.)
-user=""
+user=''
 if [ "$RUNTIME" = docker ] && [ "$(uname -s)" = Linux ]; then
 	user="--user $(id -u):$(id -g)"
 fi

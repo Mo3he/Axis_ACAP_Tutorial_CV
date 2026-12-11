@@ -17,7 +17,7 @@ need_chip() {
 	case "${1:-}" in
 	artpec8 | artpec9) ;;
 	*)
-		echo "Choose a chip: artpec8 or artpec9" >&2
+		echo 'Choose a chip: artpec8 or artpec9' >&2
 		exit 1
 		;;
 	esac
@@ -40,7 +40,7 @@ sample)
 	;;
 prepare)
 	[ ! -e data ] || {
-		echo "data/ already exists. Move or delete it first." >&2
+		echo 'data/ already exists. Move or delete it first.' >&2
 		exit 1
 	}
 	python /opt/prepare_data.py raw data
@@ -48,7 +48,7 @@ prepare)
 train)
 	need_chip "${2:-}"
 	[ -f data/dataset.yaml ] || {
-		echo "No data/dataset.yaml. Run the sample step, or add your own data first." >&2
+		echo 'No data/dataset.yaml. Run the sample step, or add your own data first.' >&2
 		exit 1
 	}
 	yolo=$(yolo_for "$2")
