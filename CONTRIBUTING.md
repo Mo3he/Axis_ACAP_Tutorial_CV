@@ -12,7 +12,7 @@ lessons/05-example/
 ├── build.sh      copied unchanged from another lesson
 ├── Dockerfile    builds the app from this folder and downloads its model (see an existing lesson)
 ├── app/          manifest.json, LICENSE, Makefile, C code, html/
-└── images/       WebP images only
+└── images/       WebP (screenshots) or SVG (diagrams) only
 ```
 
 Every lesson must build from its own folder, so it can be copied out as a starting point. `build-all.sh` fails if a lesson's `build.sh` differs from the others.
@@ -38,11 +38,11 @@ Each README follows the same sections, in this order: *What you'll learn*, *The 
 ## App conventions
 
 - `appName` is `cv_<name>` in this repository; `friendlyName` uses letters, digits, spaces, `-` and `_` only (a colon breaks the package file name).
-- Manifest schema `2.0.0`, non-root (no `user` field), `compatibleOsVersions` from `12.10.68` to `13`.
+- Manifest schema `2.0.0`, non-root (no `user` field), `compatibleOsVersions` from `11.11` to `13`.
 - Placeholder vendor details (`"vendor": "Your name"`, `"vendorId": "0000000000"`, `"vendorUrl": "https://example.com"`). `build.sh` replaces them from `VENDOR` and `VENDOR_ID`; the CI build takes those from the repository variables `ACAP_VENDOR` and `ACAP_VENDOR_ID`, so its release drafts can be signed.
 - Apps never listen on a network interface; web APIs listen on `127.0.0.1` behind `reverseProxy`.
 - Compile with `-Wall -Wextra -Werror`, and log every failure with the reason.
-- Models are downloaded in the `Dockerfile` from a pinned URL and checked with SHA-256, never committed. Use models whose license allows redistribution inside the package, and list them in `THIRD_PARTY_NOTICES.md`.
+- Models are downloaded in the `Dockerfile` from a pinned URL and checked with SHA-256, never committed (lesson 5 is the exception: it ships its own trained models in `app/model/`). Use models whose license allows redistribution inside the package, and list them in `THIRD_PARTY_NOTICES.md`.
 - Pick the larod device from a list (ARTPEC-9 DLPU, ARTPEC-8 DLPU, then `cpu-tflite`), so the app runs on any camera.
 - An app with its own frame loop that uses events or parameters calls `g_main_context_iteration` after each frame (see lesson 4).
 

@@ -298,7 +298,7 @@ docker run --rm --shm-size=2g -v "$PWD:/work" -e HOME=/tmp \
 | `-e HOME=/tmp` | Gives the tools a writable home folder for their caches. |
 | `train artpec9` | The step to run: the image starts `steps.sh` with these words. |
 
-`EPOCHS`, `IMG_SIZE` and `BATCH` are passed with `-e` too, such as `-e EPOCHS=60`. With Podman, write `podman` instead of `docker`. With Docker on Linux, also add `--user "$(id -u):$(id -g)"`, or the files are owned by root.
+`EPOCHS`, `IMG_SIZE`, `BATCH`, `MODEL` and `SAMPLE_SIZE` are passed with `-e` too, such as `-e EPOCHS=60`. With Podman, write `podman` instead of `docker`. With Docker on Linux, also add `--user "$(id -u):$(id -g)"`, or the files are owned by root.
 
 ### Each step by hand
 
