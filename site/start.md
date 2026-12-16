@@ -16,6 +16,10 @@ Five small apps, each one step further than the last:
 
 Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings and events. You don't need to know anything about AI or computer vision: each lesson explains the ideas as they come up.
 
+## Try it first
+
+Every lesson in this track is also published as a **signed, ready-to-install package** on the [releases page](https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/releases). Install one from the camera's web interface (**Apps -> Add app**) to see what the lesson does before you build it yourself. Signed packages install on AXIS OS 12 and 13 without Developer Mode. Before you install your own build of the same lesson, remove the signed one (**Apps -> (app menu) -> Delete**): the two have different vendor IDs, and the camera won't replace one with the other (`Error: 27`).
+
 ## Which camera?
 
 The lessons run AI models on the camera's **DLPU** (deep learning processing unit), an accelerator built into the camera's chip. `cam.sh info` shows your camera's chip, as `Soc`; so does its datasheet.
