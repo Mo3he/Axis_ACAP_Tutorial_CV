@@ -94,8 +94,8 @@ Each line shows how long inference took and the three most likely labels, separa
 
   | Camera | Inference |
   | --- | --- |
-  | ARTPEC-9 (AXIS P3288-LV) | about 3 ms |
-  | ARTPEC-8 (AXIS P3265-LVE) | about 10 ms |
+  | ARTPEC-9 | about 3 ms |
+  | ARTPEC-8 | about 10 ms |
 
 > [!IMPORTANT]
 > **The AI accelerator is shared.** On the ARTPEC-8 test camera this app first measured 87 ms, not 10. AXIS Object Analytics was running on the same camera and keeping the DLPU busy. With it stopped, inference took 10 ms. If your timings look slow, check **Apps** for other AI apps.
