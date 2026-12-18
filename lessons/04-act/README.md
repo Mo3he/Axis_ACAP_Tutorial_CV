@@ -25,7 +25,7 @@ Detectors flicker: an object at 52% one frame may be at 48% the next, or hidden 
 
 ![A timeline: the event switches on as soon as a person is seen, stays on while they are hidden for a moment, and switches off HoldSeconds after they leave. A rule's action runs while the event is on.](images/timeline.webp)
 
-## Settings
+### Settings
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_4_Act_1_0_3_aarch64
 ```
 <!-- /tabs -->
 
-Choose something your camera can see. Our ARTPEC-8 test camera looks at a plant; with the default, `person`, just walk into view later. Then start the app and watch its log:
+Choose something your camera can see. I'll use a plant; use anything your camera sees. With the default, `person`, just walk into view later. Then start the app and watch its log:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -83,7 +83,7 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-The settings exist as soon as the app is installed, so you can set them before its first start. Changes later take effect within a second, without a restart.
+The settings exist as soon as the app is installed, so you can set them before its first start. Setting them first means the first log line already shows the object you chose. Changes later take effect within a second, without a restart.
 
 ## What you should see
 
@@ -97,7 +97,7 @@ cv_act[517433]: Frames: 300x300 NV12, row pitch 300
 cv_act[517433]: 1 potted plant in view (best 87%): event ON
 ```
 
-Now, in a second terminal (load `camera.env` there too), make the plant "disappear" by asking for more certainty than the model has:
+Leave the log running in the first terminal. Now, in a second terminal (load `camera.env` there too), make the plant "disappear" by asking for more certainty than the model has:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -114,7 +114,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 ```
 <!-- /tabs -->
 
-Wait about five seconds, until `cam.sh logs cv_act` (or the `systemlog.cgi` request from above) shows `event OFF`, then set it back:
+Wait about five seconds, until `cam.sh follow cv_act` (or the `systemlog.cgi` request from above) shows `event OFF`, then set it back:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -203,7 +203,7 @@ while (g_main_context_iteration(NULL, FALSE)) {
 }
 ```
 
-The event library does its work, including finishing the declaration, through GLib's **main loop**, like the settings callbacks in lesson 3. The Foundations apps ran that loop, `g_main_loop_run()`, so it just happened. This app spends its time in its own frame loop instead, so after each frame it lets GLib handle anything that's waiting. Without these two lines the declaration never completes, the event never appears in the rule editor, and there is no error message to tell you why.
+The event library does its work, including finishing the declaration, through GLib's **main loop**, like the settings callbacks in lesson 3. The Foundations apps ran that loop, `g_main_loop_run()`, so it just happened. This app spends its time in its own frame loop instead, so after each frame it lets GLib handle anything that's waiting (`FALSE` means don't wait: return at once if nothing is pending). Without these two lines the declaration never completes, the event never appears in the rule editor, and there is no error message to tell you why.
 
 > [!TIP]
 > Any app with its own loop, not just this one, needs this if it uses events, parameter callbacks or other GLib-based APIs.

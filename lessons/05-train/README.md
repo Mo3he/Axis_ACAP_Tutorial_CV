@@ -28,16 +28,16 @@ Training from nothing needs huge datasets and days on a GPU. Instead you start f
 
 **YOLOv5** is a popular, well-documented family of detectors. Axis has tested it on its accelerators and provides:
 
-- a small **patch** for the YOLOv5 code, one per chip. Both switch the activation to `ReLU6`, which the DLPU runs fast. The ARTPEC-9 patch also uses a 5x5 first layer; the ARTPEC-8 patch instead rounds every layer's width to a multiple of 12.
+- a small **patch** for the YOLOv5 code, one per chip. Both switch the activation to `ReLU6` (a function that caps values at 6), which the DLPU runs fast. The ARTPEC-9 patch also uses a 5x5 first layer; the ARTPEC-8 patch instead rounds every layer's width to a multiple of 12.
 - **checkpoints**: YOLOv5 models already trained on the COCO dataset with that patch, one per chip. These are the starting point for your training.
 
 So a model is trained for one chip. The app in this lesson carries one model for each, and picks the right one on the camera.
 
 ### 8 bits
 
-The DLPU calculates with 8-bit integers, not the decimal numbers training uses. **Exporting** the model converts it, and records how to turn each 8-bit value back into a real number: `real = (byte - zero_point) * scale`. ARTPEC-8 needs one scale per tensor (`--per-tensor`), ARTPEC-9 can have one per channel, which is a little more accurate.
+The DLPU calculates with 8-bit integers, not the decimal numbers training uses. **Exporting** the model converts it, and records how to turn each 8-bit value back into a real number: `real = (byte - zero_point) * scale`. The **zero point** is the 8-bit value that stands for 0.0, and the **scale** is the size of one 8-bit step. ARTPEC-8 needs one scale per tensor (`--per-tensor`), ARTPEC-9 can have one per channel, which is a little more accurate.
 
-## The files
+### The files
 
 ```tree
 05-train/
@@ -59,7 +59,7 @@ The DLPU calculates with 8-bit integers, not the decimal numbers training uses. 
 
 `app/model/` already holds models trained on the sample, so you can build and run the app first, and train later.
 
-## 1. Try the trained sample
+## Build, install and run
 
 If you opened a new terminal, load `camera.env` first. Then move to this lesson's folder, and build, install and start the app:
 
@@ -88,6 +88,10 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/admin/systemlog
 ```
 <!-- /tabs -->
 
+## What you should see
+
+The app logs this:
+
 ```text
 cv_yolo[562250]: Using larod device axis-a8-dlpu-tflite with model/artpec8.tflite
 cv_yolo[562250]: Loading model (the first load on a camera can take a minute)
@@ -98,11 +102,11 @@ cv_yolo[562250]: Frames: 416x416 NV12, row pitch 416
 cv_yolo[562250]: [79.0 ms] 0 objects: none above the minimum confidence
 ```
 
-The sample model knows two classes: `hardhat`, and `no-hardhat` (a head without one). A person walking into view should show up as `no-hardhat`, and with a helmet on, as `hardhat`. Our test cameras look at rooms with nobody in them, so they log `0 objects`. A frame takes about 34 ms on ARTPEC-9 and 80 to 110 ms on ARTPEC-8.
+The sample model knows two classes: `hardhat`, and `no-hardhat` (a head without one). A person walking into view should show up as `no-hardhat`, and with a helmet on, as `hardhat`. If nobody is in view, the app logs `0 objects`, as above. A frame takes about 34 ms on ARTPEC-9 and 80 to 110 ms on ARTPEC-8.
 
-## 2. Train it yourself
+## Train it yourself
 
-The training kit runs in a container, like the build, so it works the same on Windows, Linux and macOS. It uses the processor, not a graphics card. On an Apple M4 Pro, training the sample takes about 20 minutes per chip; an older laptop may need an hour or more.
+The training kit runs in a container, like the build, so it works the same on Windows, Linux and macOS. It uses the processor, not a graphics card. On a recent laptop, training the sample takes about 20 to 30 minutes per chip; an older laptop may need an hour or more.
 
 > [!IMPORTANT]
 > Give Docker or Podman enough of your computer: **8 GB of memory or more**, and as many CPUs as you can spare. On Linux they use the whole computer already. Otherwise:
@@ -131,7 +135,7 @@ Downloading the sample dataset (115 MB)...
 Objects: hardhat 1422, no-hardhat 275
 ```
 
-The sample is a random 600 of the 2001 pictures in the test part of the [Hard Hats dataset](https://universe.roboflow.com/roboflow-universe-projects/hard-hats-fhbh5) by Roboflow Universe Projects, under CC BY 4.0. Each picture in `data/images/` has a label file in `data/labels/` with one line per object:
+The sample is a random 600 of the 2001 pictures in the held-back test split of the [Hard Hats dataset](https://universe.roboflow.com/roboflow-universe-projects/hard-hats-fhbh5) by Roboflow Universe Projects, under CC BY 4.0. Each picture in `data/images/` has a label file in `data/labels/` with one line per object:
 
 ```text
 0 0.358203 0.360547 0.132031 0.239844
@@ -188,7 +192,7 @@ Input [1, 416, 416, 3] uint8, output [1, 10647, 7] uint8
 Wrote out/artpec9.tflite, out/artpec9.txt (scale 0.00760545, zero point 1) and out/labels.txt (2 classes)
 ```
 
-Copy the files into the app, then build and install it as in step 1:
+Copy the files into the app, then build and install it as in *Build, install and run*:
 
 ```sh
 cp out/* ../app/model/
@@ -198,7 +202,7 @@ cd ..
 
 The app picks `artpec9.tflite` or `artpec8.tflite` by the camera's chip, so `app/model/` can hold both.
 
-## 3. Use your own pictures
+## Use your own pictures
 
 A good dataset matters more than anything else. Some rules of thumb:
 
@@ -249,7 +253,7 @@ mv data data-sample          # keep the sample for later
 ./train.sh export artpec9
 ```
 
-`prepare` prints how many pictures and objects it found, for example:
+`prepare` puts one picture in five aside for validation, and keeps pictures without boxes as "nothing here" examples. It prints how many pictures and objects it found, for example:
 
 ```text
 160 training and 40 validation pictures in data/
@@ -267,13 +271,11 @@ cd ..
 ./build.sh
 ```
 
-Then install the new package as in step 1.
-
-`prepare` puts one picture in five aside for validation, and keeps pictures without boxes as "nothing here" examples.
+Then install the new package as in *Build, install and run*.
 
 ## What train.sh does, and how to do it without it
 
-`train.sh` is a short script that saves typing. It does two things, and you can do both yourself.
+You can skip this section if you only want to train a model. `train.sh` is a short script that saves typing. It does two things, and you can do both yourself.
 
 **1. It builds the training image** from [`train/Dockerfile`](train/Dockerfile). The first build downloads about 3 GB; later builds reuse it and take seconds. In the `train/` folder:
 
@@ -417,7 +419,7 @@ In lessons/05-train, send a stateful event called NoHardhat while a no-hardhat i
 **Check its work** before you keep it:
 
 - `axevent` is added to `PKGS` in the `Makefile`, and the frame loop calls `g_main_context_iteration()`, as in lesson 4. Without it, the event is never declared.
-- The event has a hold time, like lesson 4's `HoldSeconds`. In our test the assistant left it out, so a single missed detection switched the event off and the next one on again, and rules would flicker. Ask for a hold time.
+- The event has a hold time, like lesson 4's `HoldSeconds`. Assistants often leave it out, so a single missed detection switched the event off and the next one on again, and rules would flicker. Ask for a hold time.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
 
@@ -441,7 +443,7 @@ The training's helper processes ran out of shared memory. `train.sh` gives the c
 <details>
 <summary>Training is killed, or the computer slows to a crawl</summary>
 
-The container ran out of memory. Give Docker or Podman more (see step 2), or train with `BATCH=8`.
+The container ran out of memory. Give Docker or Podman more (see *Train it yourself*), or train with `BATCH=8`.
 
 </details>
 

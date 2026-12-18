@@ -23,8 +23,6 @@ This lesson uses **MobileNetV2**, a small, well-known image classifier trained o
 
 Every on-camera AI app follows the same four steps:
 
-![Video frames go from VDO through a YUV to RGB conversion into the model on the AI accelerator, which returns 1001 scores that the app turns into labels.](images/pipeline.webp)
-
 1. **Load** the model on the best AI device the camera has.
 2. **Get frames** from VDO, at the size the model expects (224x224).
 3. **Convert** each frame to what the model wants (RGB) and run inference.
@@ -43,6 +41,8 @@ Axis devices with an **ARTPEC-8** or **ARTPEC-9** chip have a **DLPU** (deep lea
 The app tries them in that order and uses the first one the camera has. You saw this list in Foundations lesson 1.
 
 The model file is in **TensorFlow Lite** format (`.tflite`) and **quantized**: its numbers are stored as 8-bit integers instead of 32-bit floats. The DLPUs only run quantized models.
+
+![Video frames go from VDO through a YUV to RGB conversion into the model on the AI accelerator, which returns 1001 scores that the app turns into labels.](images/pipeline.webp)
 
 ## Build, install and run
 
@@ -74,7 +74,7 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-The build downloads the model (about 4 MB) from Google's Coral test data and checks its SHA-256 checksum, so you always get exactly the file this lesson was tested with. `acap-build ... -a` then adds the model and its labels to the package.
+The build downloads the model (about 4 MB) from Google's Coral test data and checks its SHA-256 checksum, so you always get the same file. `build.sh` runs `acap-build`, the tool that packs the app into an `.eap` file, and its `-a` option adds extra files; here, the model and its labels.
 
 ## What you should see
 
@@ -89,22 +89,24 @@ cv_classify[3323041]: [2.7 ms] jigsaw puzzle 58% | dining table, board 18% | qui
 
 Each line shows how long inference took and the three most likely labels, separated by `|`. One label can have several names, such as `dining table, board`. Here the camera looks at a room with a table and a sofa, and MobileNetV2 is not very sure what it sees: that's typical for a classifier on a whole room. Point the camera at something with a clear subject, like a keyboard, a cup or a car, and watch the answer change.
 
-- **The first model load is slow.** The camera converts the model for its DLPU the first time, which took 17 seconds on the ARTPEC-9 test camera, and keeps the result. Later starts take under a second, as in the log above.
-- **How fast is it?** These are the times from this lesson's two test cameras:
+- **The first model load is slow.** The camera converts the model for its DLPU the first time, which took 17 seconds on our ARTPEC-9 camera, and keeps the result. Later starts take under a second, as in the log above.
+- **How fast is it?** Typical times:
 
-  | Camera | Inference |
+  | Chip | Inference |
   | --- | --- |
   | ARTPEC-9 | about 3 ms |
   | ARTPEC-8 | about 10 ms |
 
 > [!IMPORTANT]
-> **The AI accelerator is shared.** On the ARTPEC-8 test camera this app first measured 87 ms, not 10. AXIS Object Analytics was running on the same camera and keeping the DLPU busy. With it stopped, inference took 10 ms. If your timings look slow, check **Apps** for other AI apps.
+> **The AI accelerator is shared.** If another AI app such as AXIS Object Analytics is running, inference can be many times slower: on an ARTPEC-8 camera this app first measured 87 ms, not 10, until that app was stopped. If your timings look slow, check **Apps** for other AI apps.
 
 Don't expect perfect answers: MobileNetV2 only knows ImageNet's 1000 categories, it looks at the whole picture at once, and it never saw your camera's viewpoint during training. Lesson 3 finds *several* things and *where* they are; lesson 5 trains a model on your own pictures.
 
 ## How the code works
 
-### 0. Asking for the AI accelerator
+The app is [`app/main.c`](app/main.c), plus one new resource in the manifest. The four steps from the start are marked in the code.
+
+### 1. Asking for the AI accelerator
 
 The manifest has one new resource:
 
@@ -114,9 +116,9 @@ The manifest has one new resource:
 
 `enabled` gives the app access to the DLPU, if the camera has one. With `required: false` the app still installs on cameras without one, where it falls back to the CPU; with `true`, installing it on such a camera fails, which is right for an app that's useless without the accelerator.
 
-Now open [`app/main.c`](app/main.c). The four steps are marked in the code.
+Now open [`app/main.c`](app/main.c) for the rest.
 
-### 1. Load the model
+### 2. Load the model
 
 ```c
 larodConnect(&conn, &error);
@@ -126,9 +128,9 @@ larodModel* model = larodLoadModel(conn, model_fd, device, LAROD_ACCESS_PRIVATE,
                                    "cv_classify", NULL, &error);
 ```
 
-`pick_device()` tries the devices in order. `load_model()` also retries for a while if the DLPU reports `LAROD_ERROR_POWER_NOT_AVAILABLE`: right after the camera starts, the accelerator may not be powered up yet.
+This block is simplified: it names one device. The real app tries each device in `PREFERRED_DEVICES`, in order, in `pick_device()`. `load_model()` also retries for a while if the DLPU reports `LAROD_ERROR_POWER_NOT_AVAILABLE`: right after the camera starts, the accelerator may not be powered up yet.
 
-### 2. Tensors: the model's inputs and outputs
+### 3. Tensors: the model's inputs and outputs
 
 A **tensor** is a block of numbers with a shape. This model has one input, shaped `[1, 224, 224, 3]` (one picture, 224 rows, 224 columns, 3 colors), and one output, shaped `[1, 1001]` (one score per category, plus "background"). larod allocates them for you, and `map_tensor()` maps them into the app's memory, so the app can write the input and read the output directly:
 
@@ -140,9 +142,9 @@ uint8_t* input_data  = map_tensor(inputs[0], PROT_READ | PROT_WRITE, &input_size
 
 The app reads the input's shape from the model instead of assuming 224x224, so the same code works with other image models.
 
-### 3. Frames in, RGB out
+### 4. Frames in, RGB out
 
-The app asks VDO for frames at the model's input size, so the camera does the scaling. Some cameras only give the sizes in their own list and pick the nearest one: our AXIS OS 11.11 camera gave 1440x1080. The app then logs `VDO gave 1440x1080 frames; scaling them to 224x224`, and the conversion below scales the picture as it goes. It asks for NV12, the format from lesson 1, because some cameras, including ARTPEC-8, can't deliver RGB at all.
+The app asks VDO for frames at the model's input size, so the camera does the scaling. Some cameras only give the sizes in their own list and pick the nearest one: some cameras give 1440x1080. The app then logs `VDO gave 1440x1080 frames; scaling them to 224x224`, and the conversion below scales the picture as it goes. It asks for NV12, the format from lesson 1, because some cameras, including ARTPEC-8, can't deliver RGB at all.
 
 The model wants RGB, so `nv12_to_rgb()` converts each pixel with the standard formulas and writes it straight into the input tensor:
 
@@ -157,7 +159,7 @@ int b = (298 * c + 516 * d + 128) >> 8;
 > [!TIP]
 > Converting on the main processor is fine for a small 224x224 picture. Lesson 3 shows larod's built-in **preprocessing**, which converts and scales faster, and is what you'll use for bigger images.
 
-### 4. Run inference and read the scores
+### 5. Run inference and read the scores
 
 ```c
 larodRunJob(conn, job, &error);
@@ -191,7 +193,7 @@ In lessons/02-classify, log only the labels in the top results whose score is ab
 **Check its work** before you keep it:
 
 - The 50% is compared with the score after it's divided by 255, not with the raw byte.
-- The log still shows each label's percentage. In our test the assistant dropped the percentages, a change nobody asked for. Ask it to put them back, or undo that part.
+- The log still shows each label's percentage. Assistants often drop the percentages, a change nobody asked for. Ask it to put them back, or undo that part.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
 
@@ -222,7 +224,7 @@ The camera has none of the devices in `PREFERRED_DEVICES`. Foundations lesson 1 
 <details>
 <summary><code>Format 'rgb' is not supported</code></summary>
 
-You asked VDO for RGB frames on a camera that can't deliver them. Ask for NV12 and convert, as this lesson does.
+VDO prints this message. You asked it for RGB frames on a camera that can't deliver them. Ask for NV12 and convert, as this lesson does.
 
 </details>
 

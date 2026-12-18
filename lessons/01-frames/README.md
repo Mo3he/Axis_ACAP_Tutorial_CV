@@ -13,13 +13,11 @@ code: yes
 - How an app gets video from the camera with **VDO**, the camera's video API
 - What a **YUV (NV12)** frame looks like in memory, and why "row pitch" matters
 - How to process every frame in a loop, and give each frame back when you're done
-- A first, simple piece of computer vision: brightness and motion
+- How to measure brightness and motion, a first piece of computer vision
 
 ## The idea
 
 The camera's image pipeline already does the hard work: it reads the sensor, fixes exposure and color, and can scale the picture to any size. VDO lets your app tap into that pipeline and ask for its own **stream**: a size, a format and a frame rate. It then hands you one frame at a time, as a block of memory.
-
-![The camera's image pipeline reads the sensor and scales the picture. VDO gives your app its own 640x360 NV12 stream at 10 frames per second, one frame at a time. The app, cv_frames, measures brightness and motion, gives each buffer back to VDO, and logs the two numbers once a second to the system log.](images/how-it-works.webp)
 
 This app asks for a small 640x360 stream at 10 frames per second. Once a second it looks at the frame and logs two numbers:
 
@@ -29,6 +27,8 @@ This app asks for a small 640x360 stream at 10 frames per second. Once a second 
 | **motion** | How much the picture changed since the last sample. Above 8, the app adds `<-- something moved`. |
 
 It's simple, but it's real image processing, running on the camera. Lesson 2 replaces the arithmetic with a neural network.
+
+![The camera's image pipeline reads the sensor and scales the picture. VDO gives your app its own 640x360 NV12 stream at 10 frames per second, one frame at a time. The app, cv_frames, measures brightness and motion, gives each buffer back to VDO, and logs the two numbers once a second to the system log.](images/how-it-works.webp)
 
 ## Build, install and run
 
@@ -84,11 +84,13 @@ cv_frames[3046166]: brightness 133.1 / 255   motion   0.8
 cv_frames[3046166]: brightness 133.0 / 255   motion   0.2
 ```
 
-Wave your hand in front of the camera, or cover the lens, and watch both numbers jump. The first jump in this log is the camera adjusting its exposure right after the stream started: to the app, that looks like motion too.
+Wave your hand in front of the camera, or cover the lens, and watch both numbers jump. At the start the numbers can jump while the camera settles its exposure: to the app, that looks like motion too.
 
 ## How the code works
 
-### 0. Permission to read video
+The app is [`app/main.c`](app/main.c), plus a few lines in the manifest. It has six parts.
+
+### 1. Permission to read video
 
 Apps run as their own, unprivileged user, which can't read video until the manifest says so. [`app/manifest.json`](app/manifest.json) adds that user to the camera's `video` group:
 
@@ -100,9 +102,9 @@ Apps run as their own, unprivileged user, which can't read video until the manif
 
 Every app in this track that reads frames has these lines.
 
-Now open [`app/main.c`](app/main.c).
+Now open [`app/main.c`](app/main.c) for the rest.
 
-### 1. Describe the stream you want
+### 2. Describe the stream you want
 
 ```c
 vdo_map_set_uint32(settings, "format", VDO_FORMAT_YUV);
@@ -123,7 +125,7 @@ unsigned height = vdo_map_get_uint32(info, "height", HEIGHT);
 unsigned pitch  = vdo_map_get_uint32(info, "pitch", width);
 ```
 
-### 2. What an NV12 frame looks like
+### 3. What an NV12 frame looks like
 
 NV12 is the format every Axis device with video can deliver. It stores the picture in two parts, one after the other:
 
@@ -140,7 +142,7 @@ The **pitch** (or stride) is the number of bytes from the start of one row to th
 const uint8_t* line = y + (size_t)row * pitch;
 ```
 
-### 3. The frame loop
+### 4. The frame loop
 
 ```c
 while (running) {
@@ -157,11 +159,11 @@ while (running) {
 > [!NOTE]
 > This app runs its own loop instead of a GLib main loop, unlike the Foundations lessons. That's normal for vision apps: their work is driven by frames arriving. Lesson 4 shows what to do when such an app also needs GLib, for example to send events.
 
-### 4. Brightness and motion
+### 5. Brightness and motion
 
 `measure()` averages the Y plane over a grid of 32x18 blocks. Brightness is the average of all blocks; motion is how much the blocks changed since the last sample. Comparing blocks rather than single pixels means a bit of sensor noise doesn't count as motion.
 
-### 5. When the camera reconfigures video
+### 6. When the camera reconfigures video
 
 ```c
 if (vdo_error_is_expected(&error)) {
@@ -174,7 +176,7 @@ When someone changes, for example, the image rotation, the camera restarts its v
 
 ## Try it yourself
 
-1. **Faster.** Change `FPS` to `30` and measure every frame instead of once a second. Does the camera keep up? Compare the timestamps of the log lines, and watch the CPU load with the panel from [Overlays lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/02-values/).
+1. **Faster.** Change `FPS` to `30`, and change the `% (unsigned)FPS` test in the frame loop so the app measures every frame instead of once a second. Does the camera keep up? Compare the timestamps of the log lines, and watch the CPU load with the panel from [Overlays lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorial_Overlays/02-values/).
 2. **Smaller.** Ask for 320x180 instead. Do brightness and motion change? Why is smaller often fine for analytics?
 3. **Use color.** Read the UV plane too and log the average color. NV12 stores it after the Y plane, at `y + pitch * height`.
 4. **A light meter.** Turn brightness into a stateful event "Dark" with the code from Foundations lesson 3, so the camera can switch on a light. (You'll need lesson 4's trick to send events from a frame loop.)

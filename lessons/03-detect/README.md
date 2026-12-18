@@ -10,7 +10,7 @@ code: yes
 
 ## What you'll learn
 
-- The difference between **classification** and **object detection**
+- What the difference is between **classification** and **object detection**
 - How to read a detector's output: boxes, classes, scores and a count
 - How to let **larod's preprocessing** convert and scale frames for you
 - How to tune a detector with a confidence threshold, while it runs
@@ -25,7 +25,7 @@ Lesson 2's classifier answered one question about the whole picture: *what is th
 
 This lesson uses **SSD MobileNet v2**, trained on the **COCO** dataset: 80 kinds of everyday objects, including people, vehicles, animals and furniture.
 
-![A camera snapshot with two detections drawn on it: a potted plant at 89% and a vase at 50%, each with its box.](images/detections.webp "What the app saw on the ARTPEC-8 test camera, drawn on a snapshot. The model only sees the middle square.")
+![A camera snapshot with two detections drawn on it: a potted plant at 89% and a vase at 50%, each with its box.](images/detections.webp "What the app saw, drawn on a snapshot. The model only sees the middle square.")
 
 ### Four lists, not one
 
@@ -80,7 +80,7 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 ## What you should see
 
-On the ARTPEC-9 test camera, looking into a living room:
+On our camera, looking into a living room:
 
 ```text
 cv_detect[3208114]: Model loaded in 1143 ms
@@ -90,15 +90,9 @@ cv_detect[3208114]: [12.1 ms] 2 objects: couch 56% at x 0.12-0.67 y 0.28-0.58; b
 cv_detect[3208114]: [12.2 ms] 3 objects: couch 67% at x 0.12-0.68 y 0.27-0.59; book 50% at x 0.65-0.68 y 0.16-0.21; book 50% at x 0.76-0.87 y 0.50-0.57
 ```
 
-And on the ARTPEC-8 test camera, pointed at a plant:
+The time includes preprocessing and inference. Time depends on the chip, and on other AI apps sharing the DLPU (see lesson 2).
 
-```text
-cv_detect[509924]: [111.0 ms] 2 objects: potted plant 89% at x 0.10-0.45 y 0.14-0.89; vase 50% at x 0.23-0.35 y 0.75-0.89
-```
-
-The time includes preprocessing and inference. The ARTPEC-8 is slower here, partly because AXIS Object Analytics was sharing its DLPU (see lesson 2).
-
-Walk into view and you appear as `person`. In a second terminal (load `camera.env` there too), change how sure the model must be:
+Walk into view and you appear as `person`. Leave the log running in this terminal. In a second terminal (load `camera.env` there too), change how sure the model must be:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -145,7 +139,7 @@ const larodDevice* cpu = larodGetDevice(conn, "cpu-proc", 0, &error);
 larodModel* pp = larodLoadModel(conn, -1, cpu, LAROD_ACCESS_PRIVATE, "", map, &error);
 ```
 
-A `larodMap` describes the conversion. `-1` instead of a file means "no model file, just these settings". `cpu-proc` is available on every camera. If the input and output sizes differed, the same job would also scale the picture.
+A `larodMap` describes the conversion. `-1` instead of a file means "no model file, just these settings". `image.output.row-pitch` is the row pitch: the number of bytes from the start of one row of the picture to the start of the next (see lesson 1). `cpu-proc` is available on every camera. If the input and output sizes differed, the same job would also scale the picture.
 
 ### 3. Two jobs, chained by their tensors
 
@@ -177,7 +171,7 @@ while (g_main_context_iteration(NULL, FALSE)) {
 }
 ```
 
-The camera's call comes through GLib's main loop. The Foundations apps run that loop, but this app spends its time in its own frame loop, waiting for frames, so after each frame it lets GLib do whatever is waiting. Why not ask the camera for the setting each second, with `ax_parameter_get`? We tried: right after several settings were saved at once, the camera took a whole minute to answer, and the app looked at no frames meanwhile.
+The camera's call comes through GLib's main loop. The Foundations apps run that loop, but this app spends its time in its own frame loop, waiting for frames, so after each frame it lets GLib do whatever is waiting. Why not ask the camera for the setting each second, with `ax_parameter_get`? The camera can take a long time to answer right after several settings are saved at once, and the app would look at no frames meanwhile. So the app uses a callback instead.
 
 ## Try it yourself
 
@@ -204,7 +198,7 @@ In lessons/03-detect, log only the person detections, and how many people there 
 
 **Check its work** before you keep it:
 
-- The app still logs once a second. "In each frame" is about counting, not logging, but in both of our test runs the assistant removed the once-a-second limit, and the app logged ten lines a second. Ask it to keep the limit.
+- The app still logs once a second. "In each frame" is about counting, not logging, but assistants often remove the once-a-second limit, and then the app logs ten lines a second. Ask it to keep the limit.
 - The timing in milliseconds is still in the log line, so you can compare the speed with the original.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
