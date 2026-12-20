@@ -93,16 +93,16 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/admin/systemlog
 The app logs this:
 
 ```text
-cv_yolo[562250]: Using larod device axis-a8-dlpu-tflite with model/artpec8.tflite
-cv_yolo[562250]: Loading model (the first load on a camera can take a minute)
-cv_yolo[562250]: Model loaded in 2682 ms
-cv_yolo[562250]: Model input 416x416 RGB
-cv_yolo[562250]: Output: 10647 candidates x (5 + 2 classes), scale 0.00524339, zero point 2
-cv_yolo[562250]: Frames: 416x416 NV12, row pitch 416
-cv_yolo[562250]: [79.0 ms] 0 objects: none above the minimum confidence
+cv_yolo[190013]: Using larod device axis-a8-dlpu-tflite with model/artpec8.tflite
+cv_yolo[190013]: Loading model (the first load on a camera can take a minute)
+cv_yolo[190013]: Model loaded in 967 ms
+cv_yolo[190013]: Model input 416x416 RGB
+cv_yolo[190013]: Output: 10647 candidates x (5 + 2 classes), scale 0.00524339, zero point 2
+cv_yolo[190013]: Frames: 416x416 NV12, row pitch 416
+cv_yolo[190013]: [26.0 ms] 0 objects: none above the minimum confidence
 ```
 
-The sample model knows two classes: `hardhat`, and `no-hardhat` (a head without one). A person walking into view should show up as `no-hardhat`, and with a helmet on, as `hardhat`. If nobody is in view, the app logs `0 objects`, as above. A frame takes about 34 ms on ARTPEC-9 and 80 to 110 ms on ARTPEC-8.
+The sample model knows two classes: `hardhat`, and `no-hardhat` (a head without one). A person walking into view should show up as `no-hardhat`, and with a helmet on, as `hardhat`. If nobody is in view, the app logs `0 objects`, as above. On our ARTPEC-8 camera a frame took about 25 ms. The time depends on the chip, and on other AI apps that share the accelerator.
 
 ## Train it yourself
 
@@ -145,7 +145,11 @@ That's the class (0 is `hardhat`), then the box's center x and y, its width and 
 
 ### Train
 
-Use `artpec9` or `artpec8`, whichever your camera has (`cam.sh info` shows it):
+Use `artpec9` or `artpec8`, whichever your camera has. `cam.sh info` shows it, on the `Properties.System.Soc` line:
+
+```text
+Properties.System.Soc=Axis Artpec-8
+```
 
 ```sh
 ./train.sh train artpec9

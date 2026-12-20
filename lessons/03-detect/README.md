@@ -44,9 +44,9 @@ Box coordinates are fractions of the model's picture: `left 0.25` means a quarte
 
 In lesson 2 the app converted YUV to RGB itself, pixel by pixel. larod can do that for you as a **preprocessing model**: instead of a neural network, you "load" a description of the conversion you want, and run it like any other model. It can convert formats, scale and crop, and on some cameras it uses dedicated hardware.
 
-![The NV12 frame goes into the preprocessing job, whose RGB output tensor is the detector's input tensor, so the picture is never copied between them.](images/jobs.webp)
-
 The trick is in the tensors: the preprocessing **output** tensor is the model's **input** tensor. The RGB picture is written once, straight where the model reads it.
+
+![The NV12 frame goes into the preprocessing job, whose RGB output tensor is the detector's input tensor, so the picture is never copied between them.](images/jobs.webp)
 
 ## Build, install and run
 
