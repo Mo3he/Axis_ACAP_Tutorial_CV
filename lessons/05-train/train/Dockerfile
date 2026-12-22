@@ -1,6 +1,6 @@
 # Train a YOLOv5 detector for the ARTPEC-8 or ARTPEC-9 AI accelerator.
 # Runs natively on x86-64 and ARM computers (no emulation), on the CPU.
-FROM docker.io/library/python:3.11-slim-bookworm
+FROM docker.io/library/python:3.15-slim-bookworm
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends git curl libgl1 libglib2.0-0 && \
