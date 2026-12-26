@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Lesson 4 (Act 1.0.4): camera rules work with the event. AXIS OS refuses a rule on an event with more than one data field, so **Object present** (new topic `ObjectPresentRule`) now has only `active`. The old event, topic `ObjectPresent`, is now called **Object present: details** and is sent as before, with `object` and `count`: MQTT publication and apps that use it need no change.
+
 ## 1.2.4
 
 - Lesson apps in this release: Frames 1.0.1, Classify 1.0.4, Detect 1.0.3, Act 1.0.3, YOLO 1.0.3.

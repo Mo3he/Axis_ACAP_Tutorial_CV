@@ -21,6 +21,8 @@ Lesson 3 looked at many frames a second and logged what the model saw. Nobody wa
 
 This app watches for one kind of object and sends a **stateful event**, **Object present**, that is on while it's in view. You met stateful events in [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/). Once the event exists, the camera's rule editor can do anything with it: record video, publish MQTT, call a webhook, show text on the video or switch an output.
 
+The app sends the same state a second time, as **Object present: details**, which also carries what was seen, `object` and `count`, for MQTT and other apps. Camera rules need the first one: AXIS OS lets a rule use only an event with one data field.
+
 Detectors flicker: an object at 52% one frame may be at 48% the next, or hidden behind someone for a moment. So the app switches the event **on at once**, but **off only after** the object has been missing for `HoldSeconds`.
 
 ![A timeline: the event switches on as soon as a person is seen, stays on while they are hidden for a moment, and switches off HoldSeconds after they leave. A rule's action runs while the event is on.](images/timeline.webp)
@@ -46,7 +48,7 @@ If you opened a new terminal, load `camera.env` first. Then move to this lesson'
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/04-act
 ./build.sh
-cam.sh install build/CV_4_Act_1_0_3_aarch64.eap
+cam.sh install build/CV_4_Act_1_0_4_aarch64.eap
 ```
 
 ### curl
@@ -54,7 +56,7 @@ cam.sh install build/CV_4_Act_1_0_3_aarch64.eap
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_CV/lessons/04-act
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_4_Act_1_0_3_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/CV_4_Act_1_0_4_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 ```
 <!-- /tabs -->
@@ -146,29 +148,39 @@ The overlay text action needs a text overlay that contains the `#D` code. If you
 
 1. On the camera's web page, go to **System -> Events** and open the **Rules** tab.
 2. Click **Add a rule** and name it `Object in view`.
-3. Under **Condition**, open **Select a condition** and pick **Object present** in the **Application** group. Leave **Invert this condition** off.
+3. Under **Condition**, open **Select a condition** and pick **Object present** (not **Object present: details**) in the **Application** group. Leave **Invert this condition** off.
 4. Under **Action**, pick **Use overlay text while the rule is active** and type `Object in view`.
 5. Click **Save**, and look at the live view as the object comes and goes.
 
-The steps and screens are the same as in [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/), with this app's event as the condition. Try other actions too: **Record video while the rule is active** saves clips of exactly the moments the object was there, and **Send MQTT publish message** tells other systems, with the `object` and `count` fields included.
+The steps and screens are the same as in [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/), with this app's event as the condition. Try other actions too: **Record video while the rule is active** saves clips of exactly the moments the object was there, and **Send MQTT publish message** tells other systems with your own topic and text.
+
+To send the `object` and `count` to an MQTT broker, publish **Object present: details**: add it as a condition under **System -> MQTT -> MQTT publication**, as in [IoT lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorial_IoT/01-events-mqtt/).
 
 ## How the code works
 
 Open [`app/main.c`](app/main.c). The model, preprocessing and frame loop are lesson 3's. The new parts are marked `NEW`.
 
-### 1. Declare the event
+### 1. Declare the events
 
 ```c
-ax_event_key_value_set_add_key_value(set, "topic2", "tnsaxis", "ObjectPresent", ...);
 ax_event_key_value_set_add_key_value(set, "active", NULL, &off, AX_VALUE_TYPE_BOOL, NULL);
 ax_event_key_value_set_mark_as_data(set, "active", NULL, NULL);
-ax_event_key_value_set_add_key_value(set, "object", NULL, "", AX_VALUE_TYPE_STRING, NULL);
-ax_event_key_value_set_add_key_value(set, "count", NULL, &zero, AX_VALUE_TYPE_INT, NULL);
-...
+if (details) {
+    ax_event_key_value_set_add_key_value(set, "object", NULL, "", AX_VALUE_TYPE_STRING, NULL);
+    ax_event_key_value_set_mark_as_data(set, "object", NULL, NULL);
+    ...
+}
 ax_event_handler_declare(events, set, FALSE, &id, NULL, NULL, &error);
 ```
 
-`FALSE` makes it stateful, and `active` is its state. `object` and `count` are extra data that rules and MQTT messages can use.
+`FALSE` makes an event stateful, and `active` is its state. `declare()` is called twice:
+
+| Topic | Name in the camera | Data fields | For |
+| --- | --- | --- | --- |
+| `ObjectPresentRule` | **Object present** | `active` | camera rules |
+| `ObjectPresent` | **Object present: details** | `active`, `object`, `count` | MQTT and other apps |
+
+A camera rule can only use an event with **one** data field: the field marked with `ax_event_key_value_set_mark_as_data()`. With more, the camera refuses the rule. `send_event()` sends each change to both events.
 
 ### 2. Count matching objects
 
@@ -252,6 +264,13 @@ The logged time is always 0 seconds:
 <summary>The event isn't in the rule editor</summary>
 
 Make sure the app is running and has logged `Model loaded`: the declaration disappears when the app stops. Reload the rule editor page. If you changed the frame loop, check that `g_main_context_iteration` is still called.
+
+</details>
+
+<details>
+<summary><code>Something went wrong</code> when you save the rule</summary>
+
+The condition is **Object present: details**. AXIS OS lets a rule use only an event with one data field, and that one has more. Choose **Object present** instead.
 
 </details>
 

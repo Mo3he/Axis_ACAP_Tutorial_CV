@@ -209,27 +209,31 @@ static void watch_settings(AXParameter* params, Settings* settings) {
     }
 }
 
-// NEW: declare the stateful event, as in foundations lesson 3. "active" is the
-// state; "object" and "count" tell rules and other systems what was seen.
-static guint declare_event(AXEventHandler* events) {
+// NEW: declare a stateful event, as in foundations lesson 3. "active" is the
+// state. AXIS OS lets a camera rule use only an event with one data field, so
+// the app declares two events: one with "active" alone, and one with "object"
+// and "count" too, which tell MQTT and other apps what was seen.
+static guint declare(AXEventHandler* events, const char* name, const char* nice_name,
+                     gboolean details) {
     AXEventKeyValueSet* set = ax_event_key_value_set_new();
     gboolean off            = FALSE;
-    gint zero               = 0;
     ax_event_key_value_set_add_key_value(set, "topic0", "tnsaxis", "CameraApplicationPlatform",
                                          AX_VALUE_TYPE_STRING, NULL);
     ax_event_key_value_set_add_key_value(set, "topic1", "tnsaxis", APP_NAME, AX_VALUE_TYPE_STRING,
                                          NULL);
     ax_event_key_value_set_add_nice_names(set, "topic1", "tnsaxis", APP_NAME, APP_LABEL, NULL);
-    ax_event_key_value_set_add_key_value(set, "topic2", "tnsaxis", "ObjectPresent",
-                                         AX_VALUE_TYPE_STRING, NULL);
-    ax_event_key_value_set_add_nice_names(set, "topic2", "tnsaxis", "ObjectPresent",
-                                          "Object present", NULL);
+    ax_event_key_value_set_add_key_value(set, "topic2", "tnsaxis", name, AX_VALUE_TYPE_STRING,
+                                         NULL);
+    ax_event_key_value_set_add_nice_names(set, "topic2", "tnsaxis", name, nice_name, NULL);
     ax_event_key_value_set_add_key_value(set, "active", NULL, &off, AX_VALUE_TYPE_BOOL, NULL);
     ax_event_key_value_set_mark_as_data(set, "active", NULL, NULL);
-    ax_event_key_value_set_add_key_value(set, "object", NULL, "", AX_VALUE_TYPE_STRING, NULL);
-    ax_event_key_value_set_mark_as_data(set, "object", NULL, NULL);
-    ax_event_key_value_set_add_key_value(set, "count", NULL, &zero, AX_VALUE_TYPE_INT, NULL);
-    ax_event_key_value_set_mark_as_data(set, "count", NULL, NULL);
+    if (details) {
+        gint zero = 0;
+        ax_event_key_value_set_add_key_value(set, "object", NULL, "", AX_VALUE_TYPE_STRING, NULL);
+        ax_event_key_value_set_mark_as_data(set, "object", NULL, NULL);
+        ax_event_key_value_set_add_key_value(set, "count", NULL, &zero, AX_VALUE_TYPE_INT, NULL);
+        ax_event_key_value_set_mark_as_data(set, "count", NULL, NULL);
+    }
 
     guint id      = 0;
     GError* error = NULL;
@@ -241,12 +245,19 @@ static guint declare_event(AXEventHandler* events) {
     return id;
 }
 
-static void send_event(AXEventHandler* events, guint id, gboolean active, const char* object,
-                       gint count) {
-    AXEventKeyValueSet* set = ax_event_key_value_set_new();
-    ax_event_key_value_set_add_key_value(set, "active", NULL, &active, AX_VALUE_TYPE_BOOL, NULL);
-    ax_event_key_value_set_add_key_value(set, "object", NULL, object, AX_VALUE_TYPE_STRING, NULL);
-    ax_event_key_value_set_add_key_value(set, "count", NULL, &count, AX_VALUE_TYPE_INT, NULL);
+// The two events: the same state, without and with the details.
+typedef struct {
+    guint rule;     // "Object present": on/off only, for camera rules
+    guint details;  // "Object present: details": with the object and count
+} EventIds;
+
+static EventIds declare_events(AXEventHandler* events) {
+    EventIds ids = {declare(events, "ObjectPresentRule", "Object present", FALSE),
+                    declare(events, "ObjectPresent", "Object present: details", TRUE)};
+    return ids;
+}
+
+static void send_one(AXEventHandler* events, guint id, AXEventKeyValueSet* set) {
     AXEvent* event = ax_event_new2(set, NULL);
     GError* error  = NULL;
     if (!ax_event_handler_send_event(events, id, event, &error)) {
@@ -254,6 +265,16 @@ static void send_event(AXEventHandler* events, guint id, gboolean active, const 
         g_error_free(error);
     }
     ax_event_free(event);
+}
+
+static void send_event(AXEventHandler* events, EventIds ids, gboolean active, const char* object,
+                       gint count) {
+    AXEventKeyValueSet* set = ax_event_key_value_set_new();
+    ax_event_key_value_set_add_key_value(set, "active", NULL, &active, AX_VALUE_TYPE_BOOL, NULL);
+    send_one(events, ids.rule, set);
+    ax_event_key_value_set_add_key_value(set, "object", NULL, object, AX_VALUE_TYPE_STRING, NULL);
+    ax_event_key_value_set_add_key_value(set, "count", NULL, &count, AX_VALUE_TYPE_INT, NULL);
+    send_one(events, ids.details, set);
     ax_event_key_value_set_free(set);
 }
 
@@ -274,7 +295,7 @@ int main(void) {
 
     // NEW: events and settings.
     AXEventHandler* events = ax_event_handler_new();
-    guint event_id         = declare_event(events);
+    EventIds event_ids     = declare_events(events);
     Settings config;
     watch_settings(params, &config);
     gboolean present    = FALSE;
@@ -443,13 +464,13 @@ int main(void) {
             last_seen_ms = now;
             if (!present) {
                 present = TRUE;
-                send_event(events, event_id, TRUE, config.object, matching);
+                send_event(events, event_ids, TRUE, config.object, matching);
                 syslog(LOG_INFO, "%d %s in view (best %.0f%%): event ON", matching, config.object,
                        best * 100);
             }
         } else if (present && now - last_seen_ms > config.hold_seconds * 1000.0) {
             present = FALSE;
-            send_event(events, event_id, FALSE, config.object, matching);
+            send_event(events, event_ids, FALSE, config.object, matching);
             syslog(LOG_INFO, "No %s for %u s: event OFF", config.object, config.hold_seconds);
         }
 
@@ -458,16 +479,17 @@ int main(void) {
             // Tell the camera the starting state once the declaration is in place.
             if (!announced) {
                 announced = TRUE;
-                send_event(events, event_id, present, config.object, matching);
+                send_event(events, event_ids, present, config.object, matching);
             }
             syslog(LOG_DEBUG, "[%.1f ms] %d %s", inference_ms, matching, config.object);
         }
     }
 
     if (present) {
-        send_event(events, event_id, FALSE, config.object, 0);
+        send_event(events, event_ids, FALSE, config.object, 0);
     }
-    ax_event_handler_undeclare(events, event_id, NULL);
+    ax_event_handler_undeclare(events, event_ids.rule, NULL);
+    ax_event_handler_undeclare(events, event_ids.details, NULL);
     ax_event_handler_free(events);
     g_free(config.object);
     larodDestroyJobRequest(&job);
