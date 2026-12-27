@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Lessons 1, 3 and 5 say that some cameras give frames in another size than the app asks for, such as 1280x720 instead of 300x300, and what that means for the boxes in lesson 3.
+- Lesson 4: the last "off" event of an app that stops now arrives, so a camera rule no longer stays on after the app is gone. The app also stops 4 seconds sooner: it no longer undeclares its events at stop, which waits 2 seconds for each one.
 - Lesson 4 (Act 1.0.4): camera rules work with the event. AXIS OS refuses a rule on an event with more than one data field, so **Object present** (new topic `ObjectPresentRule`) now has only `active`. The old event, topic `ObjectPresent`, is now called **Object present: details** and is sent as before, with `object` and `count`: MQTT publication and apps that use it need no change.
 
 ## 1.2.4
