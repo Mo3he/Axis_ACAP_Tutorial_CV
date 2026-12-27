@@ -228,7 +228,7 @@ cd ..
 </ul>
 <p>Go to the <code>train/</code> folder (<code>cd&nbsp;train</code> from <code>05-train</code>) and run everything in this section there.</p>
 <h3 id="take-pictures-with-the-camera"><a class="anchor" href="#take-pictures-with-the-camera" aria-hidden="true">#</a>Take pictures with the camera</h3>
-<p><code>image.cgi</code> returns a snapshot of the whole, wide view. The app only sees the square in the middle (it asks for a square picture, and the camera crops the sides), so place your objects near the middle when you take pictures. This takes one every 5 seconds, 200 times:</p>
+<p><code>image.cgi</code> returns a snapshot of the whole, wide view. The app only sees the square in the middle (it asks for a square picture, and most cameras crop the sides; <a href="../03-detect/">lesson 3</a> explains the exception), so place your objects near the middle when you take pictures. This takes one every 5 seconds, 200 times:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>mkdir -p raw
 for i in $(seq 1 200); do
   curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \

@@ -117,7 +117,7 @@ g_autoptr(VdoStream) stream = vdo_stream_new(settings, NULL, &error);
 
 A `VdoMap` is a list of settings. The camera scales the picture to the resolution you ask for, in hardware, so you never have to resize anything yourself.
 
-VDO may adjust your request, so read back what you actually got:
+VDO may adjust your request: some cameras only give the sizes in their own list, and the log then shows another size, such as 1280x720. So read back what you actually got:
 
 ```c
 unsigned width  = vdo_map_get_uint32(info, "width", WIDTH);

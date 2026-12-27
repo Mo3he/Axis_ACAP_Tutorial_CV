@@ -219,7 +219,7 @@ Go to the `train/` folder (`cd train` from `05-train`) and run everything in thi
 
 ### Take pictures with the camera
 
-`image.cgi` returns a snapshot of the whole, wide view. The app only sees the square in the middle (it asks for a square picture, and the camera crops the sides), so place your objects near the middle when you take pictures. This takes one every 5 seconds, 200 times:
+`image.cgi` returns a snapshot of the whole, wide view. The app only sees the square in the middle (it asks for a square picture, and most cameras crop the sides; [lesson 3](../03-detect/README.md) explains the exception), so place your objects near the middle when you take pictures. This takes one every 5 seconds, 200 times:
 
 ```sh
 mkdir -p raw

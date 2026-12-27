@@ -172,6 +172,7 @@ cv_detect[3208114]: [12.2 ms] 3 objects: couch 67% at x 0.12-0.68 y 0.27-0.59; b
 vdo_map_set_string(settings, &quot;subformat&quot;, &quot;NV12&quot;);
 vdo_map_set_pair32u(settings, &quot;resolution&quot;, resolution);   // 300x300</code></pre></div>
 <p>The model wants a square picture. When you ask for a square size, the camera keeps the shape of things and <strong>crops</strong> the middle of its wide view, so the model doesn&#39;t see the left and right edges. Box coordinates are fractions of that square, not of the full view. Drawing the boxes on a 16:9 snapshot means mapping them back: on a 1920x1080 snapshot, the square is the middle 1080x1080, so <code>x</code> becomes <code>420&nbsp;+&nbsp;x&nbsp;*&nbsp;1080</code> pixels.</p>
+<p>Some cameras only give the sizes in their own list, and the <code>Frames:</code> line in the log then shows another size, such as <code>1280x720</code>. larod squeezes that whole frame into the model&#39;s square, so the model sees all of it, and box coordinates are fractions of that frame.</p>
 <h3 id="2-the-preprocessing-model"><a class="anchor" href="#2-the-preprocessing-model" aria-hidden="true">#</a>2. The preprocessing model</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>larodMapSetStr(map, &quot;image.input.format&quot;, &quot;nv12&quot;, &amp;error);
 larodMapSetIntArr2(map, &quot;image.input.size&quot;, in_w, in_h, &amp;error);

@@ -125,6 +125,8 @@ vdo_map_set_pair32u(settings, "resolution", resolution);   // 300x300
 
 The model wants a square picture. When you ask for a square size, the camera keeps the shape of things and **crops** the middle of its wide view, so the model doesn't see the left and right edges. Box coordinates are fractions of that square, not of the full view. Drawing the boxes on a 16:9 snapshot means mapping them back: on a 1920x1080 snapshot, the square is the middle 1080x1080, so `x` becomes `420 + x * 1080` pixels.
 
+Some cameras only give the sizes in their own list, and the `Frames:` line in the log then shows another size, such as `1280x720`. larod squeezes that whole frame into the model's square, so the model sees all of it, and box coordinates are fractions of that frame.
+
 ### 2. The preprocessing model
 
 ```c

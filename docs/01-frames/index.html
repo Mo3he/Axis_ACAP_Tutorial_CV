@@ -159,7 +159,7 @@ vdo_map_set_double(settings, &quot;framerate&quot;, FPS);
 
 g_autoptr(VdoStream) stream = vdo_stream_new(settings, NULL, &amp;error);</code></pre></div>
 <p>A <code>VdoMap</code> is a list of settings. The camera scales the picture to the resolution you ask for, in hardware, so you never have to resize anything yourself.</p>
-<p>VDO may adjust your request, so read back what you actually got:</p>
+<p>VDO may adjust your request: some cameras only give the sizes in their own list, and the log then shows another size, such as 1280x720. So read back what you actually got:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>unsigned width  = vdo_map_get_uint32(info, &quot;width&quot;, WIDTH);
 unsigned height = vdo_map_get_uint32(info, &quot;height&quot;, HEIGHT);
 unsigned pitch  = vdo_map_get_uint32(info, &quot;pitch&quot;, width);</code></pre></div>
