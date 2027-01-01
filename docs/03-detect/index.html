@@ -152,7 +152,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i cv_detect</code></pre></div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>On our camera, looking into a living room:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_detect[3208114]: Model loaded in 1143 ms
 cv_detect[3208114]: Model input 300x300 RGB
@@ -164,7 +165,8 @@ cv_detect[3208114]: [12.2 ms] 3 objects: couch 67% at x 0.12-0.68 y 0.27-0.59; b
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set cv_detect MinConfidence 30</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.cv_detect.MinConfidence=30</code></pre></div>
-</div></div><p>Lower values show more objects, including more mistakes. Higher values show fewer, more certain ones.</p>
+</div></div>
+<p>Lower values show more objects, including more mistakes. Higher values show fewer, more certain ones.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_CV/blob/main/lessons/03-detect/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>. Loading the model and the frame loop are the same as in lesson 2.</p>
 <h3 id="1-yuv-frames-at-the-models-size"><a class="anchor" href="#1-yuv-frames-at-the-models-size" aria-hidden="true">#</a>1. YUV frames at the model&#39;s size</h3>
@@ -226,12 +228,18 @@ for (size_t i = 0; i &lt; count; i++) {
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Expected 4 model outputs</code></summary><p>The app expects a detector with the four-list output described above. Models without built-in post-processing, such as YOLOv5, return one large tensor instead; lesson 5 shows how to read that.</p>
-</details><details>
-<summary><code>Could not create the preprocessing</code></summary><p>The conversion is described wrongly: often the input row pitch is smaller than the width, or the size isn&#39;t even. NV12 needs an even width and height.</p>
-</details><details>
-<summary>Nothing is detected</summary><p>Lower <code>MinConfidence</code>, and check what the camera sees: the model only knows COCO&#39;s 80 classes, and small, distant objects are hard for a 300x300 picture.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>Expected 4 model outputs</code></summary>
+<p>The app expects a detector with the four-list output described above. Models without built-in post-processing, such as YOLOv5, return one large tensor instead; lesson 5 shows how to read that.</p>
+</details>
+<details>
+<summary><code>Could not create the preprocessing</code></summary>
+<p>The conversion is described wrongly: often the input row pitch is smaller than the width, or the size isn&#39;t even. NV12 needs an even width and height.</p>
+</details>
+<details>
+<summary>Nothing is detected</summary>
+<p>Lower <code>MinConfidence</code>, and check what the camera sees: the model only knows COCO&#39;s 80 classes, and small, distant objects are hard for a 300x300 picture.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/object-detection" target="_blank" rel="noopener"><code>object-detection</code></a>: an SSD MobileNet object detector.</li>

@@ -143,7 +143,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i cv_classify</code></pre></div>
-</div></div><p>The build downloads the model (about 4 MB) from Google&#39;s Coral test data and checks its SHA-256 checksum, so you always get the same file. <code>build.sh</code> runs <code>acap-build</code>, the tool that packs the app into an <code>.eap</code> file, and its <code>-a</code> option adds extra files; here, the model and its labels.</p>
+</div></div>
+<p>The build downloads the model (about 4 MB) from Google&#39;s Coral test data and checks its SHA-256 checksum, so you always get the same file. <code>build.sh</code> runs <code>acap-build</code>, the tool that packs the app into an <code>.eap</code> file, and its <code>-a</code> option adds extra files; here, the model and its labels.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_classify[3323041]: Using larod device a9-dlpu-tflite
 cv_classify[3323041]: Loading model (the first load on a camera can take a minute)
@@ -234,14 +235,22 @@ int b = (298 * c + 516 * d + 128) &gt;&gt; 8;</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Could not load the model</code></summary><p>Check that the build added the model (<code>-a&nbsp;model/model.tflite</code> in the <code>Dockerfile</code>), and that the model is quantized: the DLPUs only run 8-bit models. A float model fails to load on <code>a9-dlpu-tflite</code> and <code>axis-a8-dlpu-tflite</code>; it only runs on <code>cpu-tflite</code>.</p>
-</details><details>
-<summary><code>None of the supported larod devices is available</code></summary><p>The camera has none of the devices in <code>PREFERRED_DEVICES</code>. Foundations lesson 1 lists the devices your camera has; add the right one, or rely on <code>cpu-tflite</code>.</p>
-</details><details>
-<summary><code>Format 'rgb' is not supported</code></summary><p>VDO prints this message. You asked it for RGB frames on a camera that can&#39;t deliver them. Ask for NV12 and convert, as this lesson does.</p>
-</details><details>
-<summary>Inference is much slower than the table above</summary><p>Another app is probably using the AI accelerator, such as AXIS Object Analytics. Stop it to compare, or accept that the DLPU is shared.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>Could not load the model</code></summary>
+<p>Check that the build added the model (<code>-a&nbsp;model/model.tflite</code> in the <code>Dockerfile</code>), and that the model is quantized: the DLPUs only run 8-bit models. A float model fails to load on <code>a9-dlpu-tflite</code> and <code>axis-a8-dlpu-tflite</code>; it only runs on <code>cpu-tflite</code>.</p>
+</details>
+<details>
+<summary><code>None of the supported larod devices is available</code></summary>
+<p>The camera has none of the devices in <code>PREFERRED_DEVICES</code>. Foundations lesson 1 lists the devices your camera has; add the right one, or rely on <code>cpu-tflite</code>.</p>
+</details>
+<details>
+<summary><code>Format 'rgb' is not supported</code></summary>
+<p>VDO prints this message. You asked it for RGB frames on a camera that can&#39;t deliver them. Ask for NV12 and convert, as this lesson does.</p>
+</details>
+<details>
+<summary>Inference is much slower than the table above</summary>
+<p>Another app is probably using the AI accelerator, such as AXIS Object Analytics. Stop it to compare, or accept that the DLPU is shared.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/vdo-larod" target="_blank" rel="noopener"><code>vdo-larod</code></a>: frames from VDO into a model with larod.</li>

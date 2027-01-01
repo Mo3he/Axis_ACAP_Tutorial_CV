@@ -123,7 +123,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=cv_yolo&quot;
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i cv_yolo</code></pre></div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cv_yolo[190013]: Using larod device axis-a8-dlpu-tflite with model/artpec8.tflite
 cv_yolo[190013]: Loading model (the first load on a camera can take a minute)
@@ -400,20 +401,34 @@ duplicate = found[k].cls == found[i].cls &amp;&amp; iou(&amp;found[k], &amp;foun
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary>Training stops with <code>No space left on device</code> or <code>Bus error</code></summary><p>The training&#39;s helper processes ran out of shared memory. <code>train.sh</code> gives the container 2 GB (<code>--shm-size=2g</code>); if you run the container yourself, add that option.</p>
-</details><details>
-<summary>Training is killed, or the computer slows to a crawl</summary><p>The container ran out of memory. Give Docker or Podman more (see <em>Train it yourself</em>), or train with <code>BATCH=8</code>.</p>
-</details><details>
-<summary><code>statfs ...: no such file or directory</code> with Podman on macOS</summary><p>Podman&#39;s virtual machine can only reach folders in your home folder. Keep the tutorial code somewhere under <code>/Users/&lt;you&gt;</code>.</p>
-</details><details>
-<summary><code>The model's output doesn't match ... labels</code></summary><p><code>labels.txt</code> must list exactly the classes the model was trained on. Copy all of <code>out/</code> into <code>app/model/</code> together, after the same export.</p>
-</details><details>
-<summary><code>No model in app/model/ for this camera's AI accelerator</code></summary><p>There&#39;s no model in the package at all. Export one with <code>./train.sh export artpec8</code> or <code>artpec9</code>, copy it in, and build again.</p>
-</details><details>
-<summary>The log says <code>Using larod device cpu-tflite with model/artpec9.tflite</code> on an ARTPEC-8 camera (or the other way round)</summary><p>The package has a model for the other chip only. The app still runs, with that model on the CPU, but much more slowly. Train and export for this camera&#39;s chip too (<code>./train.sh&nbsp;train&nbsp;artpec8</code>, then <code>./train.sh export artpec8</code>), copy the files in, and build again. On cameras without either DLPU, such as ARTPEC-7 or Ambarella models, this line is expected.</p>
-</details><details>
-<summary>The model finds nothing on the camera, but did well in training</summary><p>The camera&#39;s view looks different from the training pictures: other angles, distances or light. Add pictures from this camera to the dataset and train again. Also try a lower <code>MinConfidence</code>.</p>
-</details><h2 id="licenses"><a class="anchor" href="#licenses" aria-hidden="true">#</a>Licenses</h2>
+<summary>Training stops with <code>No space left on device</code> or <code>Bus error</code></summary>
+<p>The training&#39;s helper processes ran out of shared memory. <code>train.sh</code> gives the container 2 GB (<code>--shm-size=2g</code>); if you run the container yourself, add that option.</p>
+</details>
+<details>
+<summary>Training is killed, or the computer slows to a crawl</summary>
+<p>The container ran out of memory. Give Docker or Podman more (see <em>Train it yourself</em>), or train with <code>BATCH=8</code>.</p>
+</details>
+<details>
+<summary><code>statfs ...: no such file or directory</code> with Podman on macOS</summary>
+<p>Podman&#39;s virtual machine can only reach folders in your home folder. Keep the tutorial code somewhere under <code>/Users/&lt;you&gt;</code>.</p>
+</details>
+<details>
+<summary><code>The model's output doesn't match ... labels</code></summary>
+<p><code>labels.txt</code> must list exactly the classes the model was trained on. Copy all of <code>out/</code> into <code>app/model/</code> together, after the same export.</p>
+</details>
+<details>
+<summary><code>No model in app/model/ for this camera's AI accelerator</code></summary>
+<p>There&#39;s no model in the package at all. Export one with <code>./train.sh export artpec8</code> or <code>artpec9</code>, copy it in, and build again.</p>
+</details>
+<details>
+<summary>The log says <code>Using larod device cpu-tflite with model/artpec9.tflite</code> on an ARTPEC-8 camera (or the other way round)</summary>
+<p>The package has a model for the other chip only. The app still runs, with that model on the CPU, but much more slowly. Train and export for this camera&#39;s chip too (<code>./train.sh&nbsp;train&nbsp;artpec8</code>, then <code>./train.sh export artpec8</code>), copy the files in, and build again. On cameras without either DLPU, such as ARTPEC-7 or Ambarella models, this line is expected.</p>
+</details>
+<details>
+<summary>The model finds nothing on the camera, but did well in training</summary>
+<p>The camera&#39;s view looks different from the training pictures: other angles, distances or light. Add pictures from this camera to the dataset and train again. Also try a lower <code>MinConfidence</code>.</p>
+</details>
+<h2 id="licenses"><a class="anchor" href="#licenses" aria-hidden="true">#</a>Licenses</h2>
 <p>YOLOv5 and the Axis patch are licensed under the <strong>AGPL-3.0</strong>, and Ultralytics, YOLOv5&#39;s maker, states that models trained with it are covered by the AGPL-3.0 too. The models in <code>app/model/</code> and in this lesson&#39;s signed package include that license as <code>model/YOLOv5_LICENSE.txt</code>. If you ship a product with a YOLOv5 model, read the <a href="https://github.com/ultralytics/yolov5/blob/master/LICENSE" target="_blank" rel="noopener">YOLOv5 license</a> first. The app code itself is BSD 3-Clause like the rest of this tutorial.</p>
 <h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
